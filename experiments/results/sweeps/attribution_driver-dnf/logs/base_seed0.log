@@ -40,3 +40,13 @@ epoch 38  loss 0.2226  val roc_auc 0.7771
 epoch 39  loss 0.2244  val roc_auc 0.7341
 epoch 40  loss 0.2250  val roc_auc 0.7692
 epoch 41  loss 0.2144  val roc_auc 0.7481
+epoch 42  loss 0.2118  val roc_auc 0.7380
+epoch 43  loss 0.2093  val roc_auc 0.7508
+epoch 44  loss 0.2103  val roc_auc 0.7641
+epoch 45  loss 0.2077  val roc_auc 0.7331
+epoch 46  loss 0.2037  val roc_auc 0.7331
+epoch 47  loss 0.2006  val roc_auc 0.7432
+epoch 48  loss 0.2050  val roc_auc 0.7533
+epoch 49  loss 0.2005  val roc_auc 0.7381
+epoch 50  loss 0.2065  val roc_auc 0.7418
+best epoch 9: val roc_auc 0.8063  test roc_auc 0.7984
