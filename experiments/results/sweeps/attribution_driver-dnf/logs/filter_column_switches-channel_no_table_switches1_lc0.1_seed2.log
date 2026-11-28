@@ -1,0 +1,10 @@
+run filter_column_switches-channel_no_table_switches1_lc0.1_seed2: --dataset rel-f1 --task driver-dnf --model filter --seed 2 --epochs 50 --lr 0.003 --batch-size 256 --channels 64 --num-layers 1 --num-neighbors 16 --aggr sum --max-steps-per-epoch 2000 --text-embedder glove --num-workers 0 --lambda-col 0.1 --lambda-table 0.0 --gate-lr 0.0 --gate-init 2.0 --gate-temperature 1.0 --gate-temperature-end 0.5 --gate-warmup-epochs 10 --inject  --knn-n 10 --temporal-m 1 --behavioral-threshold 0.9 --inject-tables  --lambda-template 0.0 --beta-vib 0.0 --weight-decay 0.0 --embedding-dropout 0.0 --gate-thresholds 0.5,0.7,0.78,0.82,0.86,0.9 --temporal-strategy last --full-db --strict-time --no-table-switches --column-switches channel --dedup-encoder --nan-safe-numerical --results /home/user/cs224w-structural-optimizer/experiments/results/results.csv
+epoch 01  loss 0.3245  val roc_auc 0.7840  threshold 0.5  penalty 56.7996  open columns 576  open tables 0
+epoch 02  loss 0.3007  val roc_auc 0.7850  threshold 0.5  penalty 56.6774  open columns 576  open tables 0
+epoch 03  loss 0.2953  val roc_auc 0.7978  threshold 0.5  penalty 56.5267  open columns 576  open tables 0
+epoch 04  loss 0.2885  val roc_auc 0.7930  threshold 0.5  penalty 56.3390  open columns 576  open tables 0
+epoch 05  loss 0.2895  val roc_auc 0.7956  threshold 0.5  penalty 56.1031  open columns 576  open tables 0
+epoch 06  loss 0.2860  val roc_auc 0.7951  threshold 0.5  penalty 55.8041  open columns 576  open tables 0
+epoch 07  loss 0.2818  val roc_auc 0.8029  threshold 0.5  penalty 55.4218  open columns 576  open tables 0
+epoch 08  loss 0.2835  val roc_auc 0.7992  threshold 0.5  penalty 54.9297  open columns 576  open tables 0
+epoch 09  loss 0.2807  val roc_auc 0.8029  threshold 0.5  penalty 54.2929  open columns 576  open tables 0
