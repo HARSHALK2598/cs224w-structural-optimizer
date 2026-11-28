@@ -1,0 +1,19 @@
+run base_inject-temporal+twohop+knn+behavioral_template_gates1_lambda_template0.001_n25_m3_bt0.95_seed1: --dataset rel-f1 --task driver-dnf --model base --seed 1 --epochs 50 --lr 0.003 --batch-size 256 --channels 64 --num-layers 1 --num-neighbors 16 --aggr sum --max-steps-per-epoch 2000 --text-embedder glove --num-workers 0 --lambda-col 0.0 --lambda-table 0.0 --gate-lr 0.0 --gate-init 2.0 --gate-temperature 1.0 --gate-temperature-end 0.5 --gate-warmup-epochs 10 --inject temporal,twohop,knn,behavioral --knn-n 25 --temporal-m 3 --behavioral-threshold 0.95 --inject-tables  --lambda-template 0.001 --beta-vib 0.0 --weight-decay 0.0 --embedding-dropout 0.0 --gate-thresholds 0.5,0.7,0.78,0.82,0.86,0.9 --temporal-strategy last --full-db --strict-time --column-switches channel --template-gates --dedup-encoder --nan-safe-numerical --results /home/user/cs224w-structural-optimizer/experiments/results/results.csv
+epoch 01  loss 0.3493  val roc_auc 0.7738  threshold 0.5  penalty 0.0769  open templates 78
+epoch 02  loss 0.3031  val roc_auc 0.7905  threshold 0.5  penalty 0.0767  open templates 78
+epoch 03  loss 0.2963  val roc_auc 0.7968  threshold 0.5  penalty 0.0765  open templates 78
+epoch 04  loss 0.2922  val roc_auc 0.8019  threshold 0.5  penalty 0.0763  open templates 78
+epoch 05  loss 0.2869  val roc_auc 0.8030  threshold 0.5  penalty 0.0760  open templates 78
+epoch 06  loss 0.2838  val roc_auc 0.8031  threshold 0.5  penalty 0.0756  open templates 78
+epoch 07  loss 0.2818  val roc_auc 0.8039  threshold 0.5  penalty 0.0750  open templates 78
+epoch 08  loss 0.2788  val roc_auc 0.8017  threshold 0.5  penalty 0.0744  open templates 78
+epoch 09  loss 0.2801  val roc_auc 0.8032  threshold 0.5  penalty 0.0735  open templates 78
+epoch 10  loss 0.2757  val roc_auc 0.7907  threshold 0.5  penalty 0.0724  open templates 78
+epoch 11  loss 0.2734  val roc_auc 0.8008  threshold 0.5  penalty 0.0706  open templates 0
+epoch 12  loss 0.2723  val roc_auc 0.7973  threshold 0.5  penalty 0.0683  open templates 0
+epoch 13  loss 0.2688  val roc_auc 0.7999  threshold 0.5  penalty 0.0652  open templates 0
+epoch 14  loss 0.2660  val roc_auc 0.7987  threshold 0.5  penalty 0.0613  open templates 0
+epoch 15  loss 0.2658  val roc_auc 0.7993  threshold 0.5  penalty 0.0566  open templates 0
+epoch 16  loss 0.2661  val roc_auc 0.7972  threshold 0.5  penalty 0.0512  open templates 0
+epoch 17  loss 0.2605  val roc_auc 0.7895  threshold 0.5  penalty 0.0456  open templates 0
+epoch 18  loss 0.2600  val roc_auc 0.7935  threshold 0.5  penalty 0.0400  open templates 0
