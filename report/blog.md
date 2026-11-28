@@ -129,8 +129,9 @@ TODO: CUDA, and GAT/GraphConv as the convolution.
 
 The task: will a driver finish in the top 3 in the next month? Test ROC-AUC, mean ± std
 over 3 seeds unless marked. These rel-f1 runs predate the fixes of Section 7 (they used
-per-column switches, a fixed switch temperature and cross-subgraph KNN edges). We trained
-with three sets of settings:
+per-column switches, a fixed switch temperature and cross-subgraph KNN edges); Section 8
+revisits both rel-f1 tasks with the fixed implementation. We trained with three sets of
+settings:
 - **repo settings**: the paper's code's defaults, 2 GNN layers;
 - **checkpoint settings**: the settings saved inside the released model, 1 layer, learning
   rate 3e-3;
@@ -284,18 +285,68 @@ edge types 1e-2):
 rel-amazon), with the fixed implementation and each model's own settings. The last three
 need a GPU.
 
-## 8. Takeaways
+## 8. Where each addition helps, and why
 
-1. Our PyG implementation reproduces the released model on driver-top3, given the same
-   settings and test setup, and beats the paper's number on driver-dnf.
-2. Details the paper leaves open matter: on rel-trial, five differences from the authors'
-   code (noise scale, temperature schedule, edge scope, feature statistics, switch
-   granularity) decided whether the method learned at all.
-3. On all three tasks, the full structural optimizer is level with a tuned GraphSAGE
-   baseline. Most of the gains we see come from settings (the number of layers) and from
-   the full-history test.
-4. The switches rarely prune: they move slowly, and pruning comes from a cut-off search over
-   nearly equal values, which changes from seed to seed.
+With the fixed implementation and the released models' settings, the structural
+optimizer beats the GraphSAGE baseline on both rel-f1 tasks. To find out which part of it
+is responsible, we added one part at a time (3 seeds each). As a control, we also added
+standard dropout to the embeddings, with p = 0.08, which matches the random scaling of
+the channel switches at the start of training: a relative spread of 0.30.
+
+| Test ROC-AUC, 3 seeds | driver-top3 | driver-dnf |
+|---|---|---|
+| GraphSAGE baseline | 90.02 ± 0.72 | 80.10 ± 0.41 |
+| + standard dropout | 90.03 ± 0.63 | 80.65 ± 0.86 |
+| + channel switches only | 90.43 ± 0.14 | 80.68 ± 1.63 |
+| + table switches only | 89.39 ± 0.81 | 81.05 ± 0.96 |
+| + bottleneck only | 89.95 ± 0.69 | **82.08 ± 0.20** |
+| + added edges only | 90.12 ± 0.37 | 80.44 ± 0.86 |
+| Full structural optimizer | **90.99 ± 0.44** | 81.44 ± 0.30 |
+| Released model | 90.33 | 80.41 |
+
+- **It is not generic regularization.** Matched dropout gives nothing on driver-top3 and an
+  inconsistent +0.6 on driver-dnf.
+- **On driver-top3, the gain comes from pruning, and only the combination prunes.** In two
+  of three seeds the full model kept just the results, standings and qualifying tables,
+  and no added edges, as the released model does. Those seeds scored 91.08 and 91.39; the
+  seed that kept everything scored 90.52. Table switches alone never pruned anything. A
+  top-3 finish depends on a driver's recent form, which sits in those three tables, so
+  dropping the rest removes noise: the paper's "information overload" at work.
+- **On driver-dnf, the gain comes from the bottleneck.** It is the only addition with a
+  large, consistent effect: +2.0, with every seed between 81.9 and 82.3. Retiring from a
+  race is largely random, so the signal is weak and spread out, and 11,411 training rows
+  are easy to overfit. Compressing every embedding toward a simple prior removes detail the
+  target cannot support. Nothing was pruned on this task.
+- **On rel-trial, the same bottleneck hurt** (Section 7). Its penalty is summed over every
+  table and channel: with 15 tables × 128 channels, the same weight compresses far harder
+  than on rel-f1 and drowns a weak signal. Averaging the penalty over tables and channels
+  instead would make one weight mean the same thing on every database. We have not tested
+  this.
+- **Added edges never helped (+0.1, +0.3).** On these tasks they cannot: a prediction's
+  subgraph contains one driver, so KNN and behavioural edges have nothing to link, and with
+  one layer, temporal and two-hop edges never reach the driver. The paper's idea for
+  semantic fragmentation needs tasks where many entities of one type meet in a subgraph,
+  such as users who share events or friends. We did not test those.
+
+Caveats: 3 seeds per arm; validation scores differ by at most about 0.5 points between
+arms, so only the bottleneck on driver-dnf is both large and consistent.
+
+## 9. Takeaways
+
+1. With the authors' settings, our PyG implementation beats the released models on both
+   rel-f1 tasks (91.0 vs 90.3 on driver-top3, 81.4 vs 80.4 on driver-dnf, 3 seeds), and
+   prunes driver-top3 the same way.
+2. Details the paper leaves open matter: on rel-trial, differences from the authors' code
+   (noise scale, temperature schedule, edge scope, feature statistics, switch granularity)
+   decided whether the method learned at all.
+3. The method's parts help on different tasks for different reasons: switches when the
+   signal sits in a few tables, the bottleneck when the target is noisy and spread out.
+   Neither is generic regularization.
+4. Added edges, the paper's answer to semantic fragmentation, need tasks where many
+   entities of one type share a subgraph; on driver and trial tasks they add nothing.
+5. With settings tuned for another task, the full model is only level with a tuned
+   baseline (rel-trial, Section 7); its strengths, especially the bottleneck's weight,
+   depend on the task.
 
 ## References
 
