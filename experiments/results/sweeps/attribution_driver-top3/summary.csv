@@ -1,0 +1,8 @@
+setting,seeds,val_mean,val_std,test_mean,test_std,best_epoch,minutes,open_columns,open_tables,open_templates
+base_beta_vib0.001,3,0.8949,0.0012,0.8995,0.0069,3.3333,0.9733,,,
+filter_column_switches-none_lt0.0001,3,0.8933,0.0019,0.8939,0.0081,13.6667,1.0767,0.0,8.0,
+base_embedding_dropout0.08,3,0.8929,0.0018,0.9003,0.0063,2.6667,0.9733,,,
+base_inject-temporal+twohop+knn+behavioral_template_gates1_lambda_template0.001_n25_m3_bt0.95,3,0.8928,0.0031,0.9012,0.0037,3.3333,1.41,,,78.0
+filter_column_switches-channel_no_table_switches1_lc0.1,3,0.8927,0.0044,0.9043,0.0014,3.6667,1.1267,576.0,0.0,
+filter_column_switches-channel_lc0.1_lt0.0001_inject-temporal+twohop+knn+behavioral_template_gates1_lambda_template0.001_beta_vib0.001_n25_m3_bt0.95,3,0.8927,0.0027,0.9099,0.0044,26.0,1.59,204.3333,4.6667,26.0
+base,3,0.8903,0.0026,0.9002,0.0072,3.6667,0.93,,,
