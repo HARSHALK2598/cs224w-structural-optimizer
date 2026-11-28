@@ -41,29 +41,45 @@ only after training, for one prediction at a time.
 
 The GraphSAGE baseline has three steps: encode each row's columns into a vector, run
 message passing over the database graph, and predict with an MLP. The structural
-optimizer keeps all three and inserts four additions.
+optimizer keeps all three and inserts its additions between them. For one node *v* (one
+row) of table *T*, in order:
 
-1. **Table and channel switches**, between the encoder and the GNN. Each table *T* gets one
-   switch *s_T*, and each channel of its embedding gets a switch *g_T*. A row's vector
-   becomes *s_T · (g_T ⊙ h)*. The paper calls these column-level switches; its code, and our
-   default, put them on embedding channels (Section 7).
-2. **Added edges**, built for each batch from four templates:
-   - *temporal*: each record links to the same entity's previous *m* records;
-   - *two-hop shortcut*: A → B → C becomes a direct A → C edge;
-   - *KNN*: each driver links to its *n* most similar drivers;
-   - *behavioural*: drivers link when their linked rows look alike.
-3. **Edge-type switches.** One switch per added edge type decides whether the GNN uses it.
-4. **Bottleneck.** Before message passing, each node's vector is compressed with a
-   variational information bottleneck, which removes detail the task does not need.
+```
+1. Encode the row      h_v = Encoder_T(columns of v) + time encoding          ∈ ℝ^d
+2. Channel switches    h_v ← g_T ⊙ h_v      g_T ∈ [0,1]^d, one per channel    (learned dropout)
+3. Table switch        h_v ← s_T · h_v      s_T ∈ [0,1], one per table        (drop a whole table)
+4. Bottleneck          z_v = μ_T(h_v) + σ_T(h_v) ⊙ ε,   ε ~ N(0, I)          (compress; z_v = μ_T(h_v) at test)
+5. Message passing     over the database's own edges, plus added edges;
+                       each added edge type has its own on/off switch
+6. Prediction head     ŷ_v = MLP(final embedding of v)
+```
+
+- **Channel switches (2)** scale each channel of the row's embedding. During training they
+  act as a learned dropout; at test time, a channel whose switch ends below the cut-off is
+  removed. The paper calls them column-level switches; its code, and our default, put them
+  on embedding channels (Section 7).
+- **Table switches (3)** keep or drop every row of a table at once.
+- **The bottleneck (4)**, a variational information bottleneck, acts on each embedding after
+  the switches. It turns h_v into a noisy, compressed z_v, which is what the GNN passes on,
+  so only information the task needs survives.
+- **Added edges (5)** are built for each batch from four templates:
+  - *temporal*: each record links to the same entity's previous *m* records;
+  - *two-hop shortcut*: A → B → C becomes a direct A → C edge;
+  - *KNN*: each driver links to its *n* most similar drivers;
+  - *behavioural*: drivers link when their linked rows look alike.
 
 **How the switches work.** Each switch is a Hard-Concrete gate (Louizos et al.): a learned
-logit, sampled during training so it stays differentiable. The loss adds a penalty on the
-expected number of open switches, plus the bottleneck's KL term:
+logit, sampled during training so it stays differentiable. At test time a switch is open
+if *sigmoid(logit) > threshold*. The paper's code tries six thresholds from 0.5 to 0.9 and
+keeps the one that scores best on validation.
 
-*loss = task loss + λ · (expected open switches) + β · KL*
+**The loss** adds a penalty on the expected number of open switches, and the bottleneck's
+KL divergence, which pulls every *z_v* toward pure noise, *N(0, 1)*:
 
-At test time a switch is open if *sigmoid(logit) > threshold*. The paper's code tries six
-thresholds from 0.5 to 0.9 and keeps the one that scores best on validation.
+```
+loss = task loss + λ · (expected number of open switches) + β · KL
+KL   = Σ_tables  mean_over_rows  Σ_channels  KL( N(μ, σ²) ‖ N(0, 1) )
+```
 
 ![Figure 1](figures/fig1_method.png)
 *Figure 1. Around one driver in rel-f1, before and after the four additions (illustration;
@@ -317,11 +333,19 @@ the channel switches at the start of training: a relative spread of 0.30.
   race is largely random, so the signal is weak and spread out, and 11,411 training rows
   are easy to overfit. Compressing every embedding toward a simple prior removes detail the
   target cannot support. Nothing was pruned on this task.
-- **On rel-trial, the same bottleneck hurt** (Section 7). Its penalty is summed over every
-  table and channel: with 15 tables × 128 channels, the same weight compresses far harder
-  than on rel-f1 and drowns a weak signal. Averaging the penalty over tables and channels
-  instead would make one weight mean the same thing on every database. We have not tested
-  this.
+- **On rel-trial, the same bottleneck hurt** (Section 7). The KL term is summed over every
+  table and channel (Section 2), so its size grows with the database:
+
+  | | Tables | Channels | KL terms summed |
+  |---|---|---|---|
+  | rel-f1, released settings | 9 | 64 | 576 |
+  | rel-trial | 15 | 128 | 1,920 |
+
+  The same β therefore compresses rel-trial about 3× harder than rel-f1, which drowned its
+  weak signal. Dividing the KL by tables × channels would make β mean "how hard to compress,
+  per channel" on every database, so one value could carry over between tasks. This adds no
+  new capability (it is the same as re-choosing β per database), and we have not tested
+  it.
 - **Added edges never helped (+0.1, +0.3).** On these tasks they cannot: a prediction's
   subgraph contains one driver, so KNN and behavioural edges have nothing to link, and with
   one layer, temporal and two-hop edges never reach the driver. The paper's idea for
