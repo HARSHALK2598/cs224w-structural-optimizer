@@ -86,10 +86,14 @@ KL   = Σ_tables  mean_over_rows  Σ_channels  KL( N(μ, σ²) ‖ N(0, 1) )
 which tables and columns switch off is learned per task).*
 
 Course connections:
-- two-hop shortcuts are close to RelGNN's atomic routes;
-- the rule that a prediction sees only earlier rows is RT's sampling rule;
-- edge-type switches play the role of R-GCN's per-relation weights and InGram's relation
-  importance.
+- Two-hop shortcuts are close to RelGNN's *atomic routes* (Chen et al., 2025): paths that let
+  a source and a destination interact in a single hop.
+- The rule that a prediction sees only earlier rows is the one the Relational Transformer
+  (Ranjan et al., 2026) uses: "modeling is conditioned only on rows that were created prior
+  to the target row".
+- A separate convolution per relation type follows R-GCN (Schlichtkrull et al., 2018); the
+  edge-type switches add a learned on/off per relation. InGram (Lee et al., 2023) also
+  learns how relation types relate, as weighted affinities in a graph of relations.
 
 ## 3. Implementation in PyG
 
@@ -401,7 +405,28 @@ arms, so only the bottleneck on driver-dnf is both large and consistent.
 
 ## References
 
-- Cheng & Luo, *What Makes a Desired Graph for Relational Deep Learning?*, ICML 2026.
-- Fey et al., Relational Deep Learning; Robinson et al., RelBench; Louizos et al., L0
-  regularisation (Hard-Concrete); Alemi et al., Deep Variational Information Bottleneck.
-- TODO: RelGNN, RT, R-GCN, InGram.
+- Y. Cheng and S. Luo. *What Makes a Desired Graph for Relational Deep Learning?* ICML 2026.
+  [arXiv:2606.08491](https://arxiv.org/abs/2606.08491)
+- M. Fey, W. Hu, K. Huang, J. E. Lenssen, R. Ranjan, J. Robinson, R. Ying, J. You et al.
+  *Relational Deep Learning: Graph Representation Learning on Relational Databases.*
+  ICML 2024. [arXiv:2312.04615](https://arxiv.org/abs/2312.04615)
+- J. Robinson, R. Ranjan, W. Hu, K. Huang, J. Han, A. Dobles, M. Fey, J. E. Lenssen et al.
+  *RelBench: A Benchmark for Deep Learning on Relational Databases.* NeurIPS 2024 Datasets
+  and Benchmarks. [arXiv:2407.20060](https://arxiv.org/abs/2407.20060)
+- W. L. Hamilton, R. Ying and J. Leskovec. *Inductive Representation Learning on Large
+  Graphs* (GraphSAGE). NeurIPS 2017. [arXiv:1706.02216](https://arxiv.org/abs/1706.02216)
+- C. Louizos, M. Welling and D. P. Kingma. *Learning Sparse Neural Networks through L0
+  Regularization* (Hard-Concrete gates). ICLR 2018.
+  [arXiv:1712.01312](https://arxiv.org/abs/1712.01312)
+- A. A. Alemi, I. Fischer, J. V. Dillon and K. Murphy. *Deep Variational Information
+  Bottleneck.* ICLR 2017. [arXiv:1612.00410](https://arxiv.org/abs/1612.00410)
+- T. Chen, C. Kanatsoulis and J. Leskovec. *RelGNN: Composite Message Passing for Relational
+  Deep Learning.* ICML 2025. [arXiv:2502.06784](https://arxiv.org/abs/2502.06784)
+- R. Ranjan, V. Hudovernik, M. Znidar, C. Kanatsoulis, R. Upendra, M. Mohammadi, J. Meyer,
+  T. Palczewski et al. *Relational Transformer: Toward Zero-Shot Foundation Models for
+  Relational Data.* ICLR 2026. [arXiv:2510.06377](https://arxiv.org/abs/2510.06377)
+- M. Schlichtkrull, T. N. Kipf, P. Bloem, R. van den Berg, I. Titov and M. Welling.
+  *Modeling Relational Data with Graph Convolutional Networks* (R-GCN). ESWC 2018.
+  [arXiv:1703.06103](https://arxiv.org/abs/1703.06103)
+- J. Lee, C. Chung and J. J. Whang. *InGram: Inductive Knowledge Graph Embedding via
+  Relation Graphs.* ICML 2023. [arXiv:2305.19987](https://arxiv.org/abs/2305.19987)
