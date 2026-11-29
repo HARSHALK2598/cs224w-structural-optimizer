@@ -338,22 +338,28 @@ the channel switches at the start of training: a relative spread of 0.30.
   computing each row's μ and σ from the trained bottleneck (medians over rows and channels;
   `experiments/benchmarks/bottleneck_stats.py`):
 
-  | Table | Noise σ | Signal \|μ\| | Signal / noise \|μ\|/σ |
-  |---|---|---|---|
-  | results | 1.70 | 0.34 | **0.20** |
-  | drivers | 2.26 | 0.27 | 0.12 |
-  | standings | 2.36 | 0.26 | 0.11 |
-  | qualifying | 1.87 | 0.12 | **0.07** |
+  | Table | Noise σ | Signal \|μ\| | Signal / noise \|μ\|/σ | Released model: σ, \|μ\|/σ |
+  |---|---|---|---|---|
+  | results | 1.70 | 0.34 | **0.20** | 1.66, 0.18 |
+  | drivers | 2.26 | 0.27 | 0.12 | 1.75, 0.21 |
+  | standings | 2.36 | 0.26 | 0.11 | 2.09, 0.13 |
+  | qualifying | 1.87 | 0.12 | **0.07** | 1.60, 0.09 |
+
+  The last column is the authors' released driver-dnf model, measured the same way with
+  their code on the same validation subgraphs.
 
   - The training noise is heavy: σ grew from 0.37 at the start to about 2, above the
     prior's 1, while |μ| stays near 0.1–0.3 (embeddings entering are about 0.6). Each
     channel is mostly noise during training; at test time z = μ and the noise is off. Like
     dropout, this stops the model memorizing the details of a noisy target.
-  - The bottleneck ranks the tables: it keeps the most of *results*, which holds a driver's
+  - The bottleneck ranks the tables: it keeps a lot of *results*, which holds a driver's
     past finishing statuses, earlier retirements included, and the least of *qualifying*.
-  - Open question: the KL penalizes σ above 1, yet σ grew above 1. A possible reason is the
-    LayerNorm after each message-passing layer, which removes overall scale; we have not
-    tested it. (One seed, one task.)
+    The released model shows the same ranking, except that it keeps the most of
+    *drivers*.
+  - Open question: the KL penalizes σ above 1, yet σ grew above 1, in the released model
+    too (1.6–2.1), so this is a property of the method rather than of our implementation.
+    A possible reason is the LayerNorm after each message-passing layer, which removes
+    overall scale; we have not tested it. (One model each, one task.)
 - **On rel-trial, the same bottleneck hurt** (Section 7). The KL term is summed over every
   table and channel (Section 2), so its size grows with the database:
 
