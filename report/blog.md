@@ -1,6 +1,6 @@
 # Learning the Graph for Relational Deep Learning, in PyG
 
-<!-- Draft of the CS224W blog post (Medium). TODO marks open items. -->
+<!-- Draft of the CS224W blog post (Medium). -->
 
 *Harshal Kulkarni, CS224W project. Code:
 [PyG `contrib` PR](https://github.com/HARSHALK2598/pytorch_geometric/tree/contrib/structural-optimizer),
@@ -142,8 +142,9 @@ Design choices:
 - **Off means baseline.** With every flag off, `StructuralOptimizer` is exactly the
   GraphSAGE baseline, and a test checks this.
 
-Tests: `test/contrib` 89 passed, 11 skipped; experiment tests 60 passed.
-TODO: CUDA, and GAT/GraphConv as the convolution.
+Tests: `test/contrib` 92 passed, 11 skipped; experiment tests 61 passed. The full model is
+also tested with `GATConv` and `GraphConv` as the convolution, and on CUDA when a GPU is
+present (that case has not run on a GPU yet).
 
 ## 4. Results on rel-f1 driver-top3, and why
 
@@ -301,9 +302,11 @@ edge types 1e-2):
 - We remain about 1 point below the paper's baseline and 4 below its structural optimizer,
   with one seed and settings not tuned for this task.
 
-**Other databases.** TODO: the tasks with released models (rel-event, rel-hm, rel-stack,
-rel-amazon), with the fixed implementation and each model's own settings. The last three
-need a GPU.
+**Other databases.** The authors released models for five more tasks, on rel-event, rel-hm,
+rel-stack and rel-amazon. These databases have tens of millions of rows: building the
+rel-event graph alone ran out of memory on a 33 GB machine (its friends table has 30
+million rows). Running them needs a memory-saving graph loader and GPUs, which were beyond
+our compute, so our results cover rel-f1 and rel-trial.
 
 ## 8. Where each addition helps, and why
 
