@@ -1,8 +1,47 @@
 # Results
 
-All on `rel-f1` / `driver-top3`, ROC-AUC, mean ± std over seeds. Choose on validation; test
-read once (stage C). Each folder has `results.csv` (one row per run); sweep folders also
-have `summary.csv`, `env.json` (versions, device, commits) and per-run `logs/`.
+ROC-AUC × 100, mean ± std over seeds (one value: one seed). Settings are chosen on validation;
+test is read once per run. Each folder has `results.csv` (one row per run); sweep folders
+also have `summary.csv`, `env.json` (versions, device, commits) and per-run `logs/`. All runs
+use the full-history test (`--full-db --strict-time`) unless marked.
+
+## Fixed implementation (the blog's results)
+
+Fixed implementation: per-channel switches, same-subgraph added edges, early-row feature
+statistics, the switch temperature schedule and the bottleneck's noise start (blog, Section 7).
+
+| Folder | What | Validation | Test |
+|---|---|---|---|
+| `sweeps/attribution_driver-top3` | released settings, 3 seeds: baseline / + dropout 0.08 / + channel switches / + table switches / + bottleneck / + added edges / **full** | 89.03 ± 0.26 / 89.29 ± 0.18 / 89.27 ± 0.44 / 89.33 ± 0.19 / 89.49 ± 0.12 / 89.28 ± 0.31 / 89.27 ± 0.27 | 90.02 ± 0.72 / 90.03 ± 0.63 / 90.43 ± 0.14 / 89.39 ± 0.81 / 89.95 ± 0.69 / 90.12 ± 0.37 / **90.99 ± 0.44** |
+| `sweeps/attribution_driver-dnf` | the same on driver-dnf | 80.55 ± 0.08 / 80.39 ± 0.24 / 80.40 ± 0.23 / 80.34 ± 0.47 / 80.83 ± 0.14 / 80.30 ± 0.29 / 80.73 ± 0.06 | 80.10 ± 0.41 / 80.65 ± 0.86 / 80.68 ± 1.63 / 81.05 ± 0.96 / **82.08 ± 0.20** / 80.44 ± 0.86 / 81.44 ± 0.30 |
+| `sweeps/released_driver-top3` | released settings, seed 0: baseline / full (prunes to 3 tables, 0 added edges) | 88.79 / 89.18 | 89.44 / 91.35 |
+| `sweeps/released_driver-dnf` | released settings, seed 0: baseline / full (checkpoints used by `benchmarks/bottleneck_stats.py`) | 80.55 / 81.09 | 79.93 / 82.10 |
+| `sweeps/final_{base,channel,column}_study-outcome` | rel-trial, 2 layers, 50 epochs, paper's penalties, bottleneck off, seed 0: baseline / full, per-channel / full, per-column | 65.87 / 66.65 / 63.27 | 68.29 / 68.15 / 65.85 |
+| `sweeps/allfix_{base,vib0,vib1e-4}_study-outcome` | rel-trial, 1 layer, 10 epochs: baseline / full, bottleneck off / full, bottleneck 1e-4 | 61.47 / 62.21 / 58.99 | 61.88 / 63.33 / 60.51 |
+| `sweeps/fixcheck_{A,B,C,F}_study-outcome` | rel-trial, 10 epochs, after the first two fixes: + bottleneck / + switches / + added edges / full | 58.38 / 61.28 / 58.91 / 57.66 | 56.67 / 59.55 / 61.93 / 59.75 |
+| `switch_history` | every switch's value per epoch, one tuned run (blog Figure 3) | – | – |
+| `authors_weights` | the authors' released models, scored on RelBench's test labels | – | driver-top3 90.33, driver-dnf 80.41 |
+
+Released models for comparison: driver-top3 90.33, driver-dnf 80.41. Paper: driver-top3
+86.82, driver-dnf 78.21, study-outcome 72.35 (its baseline: 81.48, 74.53, 69.44).
+
+## rel-trial study-outcome before the fixes (Kaggle CPU)
+
+| Folder | What | Validation | Test |
+|---|---|---|---|
+| `sweeps/tuned_rel-trial_study-outcome` | driver-top3's tuned settings, 3 seeds: baseline / full | 64.92 ± 0.36 / 58.77 ± 0.34 | 66.57 ± 1.39 / 59.13 ± 2.30 |
+| `sweeps/layers2_{base,optimizer}_study-outcome` | 2 layers, seed 0: baseline / full (paper's penalties) | 65.71 / 58.79 | 68.59 / 57.13 |
+| `sweeps/ablate_{A,B,C,D}_study-outcome` | 10 epochs: + bottleneck / + switches / + added edges / all but the bottleneck | 59.12 / 60.76 / 58.83 / 60.09 | 60.23 / 58.89 / 62.97 / 63.20 |
+
+## rel-f1 before the fixes
+
+| Folder | What | Validation | Test |
+|---|---|---|---|
+| `sweeps/tuned_base_driver-top3` | baseline: 2 layers last / 1 layer uniform / 1 layer last, 3 seeds | 79.03 ± 0.25 / 81.63 ± 0.30 / 81.03 ± 0.56 | 83.32 ± 5.07 / 87.86 ± 0.83 / 88.14 ± 0.71 |
+| `sweeps/tuned_full_driver-top3` | full, 1 layer, λ 1e-4 / 1e-3 / 1e-2, 3 seeds | 81.84 ± 0.29 / 81.06 ± 1.08 / 81.21 ± 1.03 | 88.48 ± 1.05 / 87.75 ± 0.63 / 88.42 ± 0.57 |
+| `sweeps/tuned_rel-f1_driver-dnf` | driver-dnf with driver-top3's tuned settings, 3 seeds: baseline / full | 73.23 ± 0.48 / 71.79 ± 0.18 | 79.27 ± 0.30 / 79.46 ± 0.01 |
+
+## Earliest runs (fractions, not × 100; mostly RelBench's cutoff test, 20–30 epochs, per-column switches)
 
 | Folder | What | Runs | Settings | Validation | Test |
 |---|---|---|---|---|---|
