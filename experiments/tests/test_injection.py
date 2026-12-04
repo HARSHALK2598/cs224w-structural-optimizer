@@ -53,18 +53,18 @@ def test_temporal_relations(f1):
     _, data, _ = f1
     before = list(data.edge_types)
     out = train.prepare_graph(data, args_for('--inject', 'temporal'))
-    added = [et for et in out.edge_types if et[1].startswith('next__')]
+    added = [et for et in out.edge_types if et[1].startswith('next_')]
     # Records of the lasting entities (no time column): drivers,
     # constructors, circuits:
     assert {(et[0], et[1]) for et in added} == {
-        ('races', 'next__f2p_circuitId'),
-        ('qualifying', 'next__f2p_driverId'),
-        ('qualifying', 'next__f2p_constructorId'),
-        ('constructor_standings', 'next__f2p_constructorId'),
-        ('standings', 'next__f2p_driverId'),
-        ('constructor_results', 'next__f2p_constructorId'),
-        ('results', 'next__f2p_driverId'),
-        ('results', 'next__f2p_constructorId'),
+        ('races', 'next_f2p_circuitId'),
+        ('qualifying', 'next_f2p_driverId'),
+        ('qualifying', 'next_f2p_constructorId'),
+        ('constructor_standings', 'next_f2p_constructorId'),
+        ('standings', 'next_f2p_driverId'),
+        ('constructor_results', 'next_f2p_constructorId'),
+        ('results', 'next_f2p_driverId'),
+        ('results', 'next_f2p_constructorId'),
     }
     assert data.edge_types == before  # The loaded graph is unchanged.
     for edge_type in added:  # Older (or same time) -> newer only:
@@ -94,12 +94,15 @@ def test_instance_counts(f1):
                                     'behavioral'])
 def test_injected_edges_reach_message_passing(f1, inject):
     task, data, col_stats = f1
-    args = args_for('--inject', inject, '--behavioral-threshold', '0.5')
+    # A rel-f1 driver subgraph holds one driver, so driver-to-driver KNN and
+    # behavioural edges need --cross-subgraph-edges to exist at all:
+    args = args_for('--inject', inject, '--behavioral-threshold', '0.5',
+                    '--cross-subgraph-edges')
     run_data = train.prepare_graph(data, args)
     torch.manual_seed(0)
     model = train.build_model(args, run_data, col_stats, 1, 'drivers')
     assert model.num_injected_relations > 0
-    injected = [et for et in run_data.edge_types if et[1].startswith('next__')]
+    injected = [et for et in run_data.edge_types if et[1].startswith('next_')]
     if model.injection is not None:
         injected += model.injection.edge_types
     assert len(injected) == model.num_injected_relations
@@ -156,3 +159,14 @@ def test_sweep_run_names_with_text_values():
     assert sweep.to_argv(runs[1]['overrides'])[:4] == [
         '--model', 'base', '--inject', 'knn'
     ]
+
+
+@requires_rel_f1
+def test_same_subgraph_edges_by_default(f1):
+    task, data, _ = f1
+    args = args_for('--inject', 'knn')
+    model = train.build_model(args, data, f1[2], 1, 'drivers')
+    assert all(knn.same_subgraph for knn in model.injection.knn)
+    cross = args_for('--inject', 'knn', '--cross-subgraph-edges')
+    model = train.build_model(cross, data, f1[2], 1, 'drivers')
+    assert not any(knn.same_subgraph for knn in model.injection.knn)

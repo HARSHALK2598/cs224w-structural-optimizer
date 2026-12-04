@@ -1,0 +1,47 @@
+{
+  "open_columns": 0,
+  "open_tables": 8,
+  "columns": {},
+  "tables": {
+    "races": {
+      "prob_open": 0.9874,
+      "sigmoid": 0.877,
+      "open": true
+    },
+    "qualifying": {
+      "prob_open": 0.9879,
+      "sigmoid": 0.881,
+      "open": true
+    },
+    "constructor_standings": {
+      "prob_open": 0.9874,
+      "sigmoid": 0.877,
+      "open": true
+    },
+    "standings": {
+      "prob_open": 0.9877,
+      "sigmoid": 0.8797,
+      "open": true
+    },
+    "constructors": {
+      "prob_open": 0.9874,
+      "sigmoid": 0.877,
+      "open": true
+    },
+    "constructor_results": {
+      "prob_open": 0.9874,
+      "sigmoid": 0.877,
+      "open": true
+    },
+    "circuits": {
+      "prob_open": 0.9874,
+      "sigmoid": 0.877,
+      "open": true
+    },
+    "results": {
+      "prob_open": 0.988,
+      "sigmoid": 0.8822,
+      "open": true
+    }
+  }
+}

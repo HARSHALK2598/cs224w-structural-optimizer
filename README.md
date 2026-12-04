@@ -6,15 +6,20 @@ arXiv:2606.08491), plus a blog post. Author: Harshal Kulkarni.
 
 | Repository | Contents |
 |---|---|
-| this one | experiments, configs, results, proposal |
-| [`HARSHALK2598/pytorch_geometric`](https://github.com/HARSHALK2598/pytorch_geometric/tree/contrib/structural-optimizer), branch `contrib/structural-optimizer` | the library code and its tests |
+| this one | experiments, configs, results, the blog post, proposal |
+| [`HARSHALK2598/pytorch_geometric`](https://github.com/HARSHALK2598/pytorch_geometric/tree/contrib/structural-optimizer), branch `contrib/structural-optimizer` | the library code and its tests (the upstream PR) |
+| same fork, branch [`fix/from-relbench-time-units`](https://github.com/HARSHALK2598/pytorch_geometric/tree/fix/from-relbench-time-units) | a separate fix to `from_relbench` for pandas 3 (its own upstream PR) |
 
 ## Layout
 
 ```
+report/blog.md             the blog post; figures in report/figures/
 experiments/train.py       single entry point (Base, --model filter, --inject ...)
 experiments/sweep.py       resumable grid runner (YAML configs in experiments/sweeps/)
-experiments/colab_*.ipynb  Colab notebooks (GPU runs)
+experiments/kaggle/        runs a sweep config as a Kaggle notebook
+experiments/benchmarks/    memory probe, bottleneck statistics, scoring the authors' models
+experiments/figures/       the blog's figures
+experiments/colab_*.ipynb  Colab notebooks; colab_dataset.ipynb runs any task
 experiments/tests/         tests of the experiment code
 experiments/results/       one CSV row per run; index in experiments/results/README.md
 proposal/                  proposal.tex
@@ -32,22 +37,38 @@ python experiments/train.py --task driver-top3 --smoke
 
 ## Components (`torch_geometric/contrib/`)
 
-| Class | Step | File | Status |
-|---|---|---|---|
-| `HardConcreteGate` | A, C | `nn/models/hard_concrete.py` | merged |
-| `RelationalFilter` | A | `nn/models/relational_filter.py` | merged |
-| `KNNEdges`, `BehavioralEdges`, `TwoHopEdges` | B | `nn/models/edge_injection.py` | in review |
-| `TemporalContinuity` | B | `transforms/temporal_continuity.py` | in review |
-| `GatedHeteroConv` | C | `nn/conv/gated_hetero_conv.py` | in review |
-| `StructuralOptimizer` | A–D | `nn/models/structural_optimizer.py` | planned |
+All merged on `contrib/structural-optimizer`.
+
+| Class | Role | File |
+|---|---|---|
+| `HardConcreteGate` | the learned on/off switches | `nn/models/hard_concrete.py` |
+| `RelationalFilter` | channel (or column) and table switches | `nn/models/relational_filter.py` |
+| `VariationalBottleneck` | per-table variational information bottleneck | `nn/models/variational_bottleneck.py` |
+| `KNNEdges`, `BehavioralEdges`, `TwoHopEdges` | added edges, built per batch | `nn/models/edge_injection.py` |
+| `TemporalContinuity` | added temporal edges (a transform) | `transforms/temporal_continuity.py` |
+| `GatedHeteroConv` | message passing with a switch per added relation | `nn/conv/gated_hetero_conv.py` |
+| `StructuralOptimizer` | all of the above, each behind a flag | `nn/models/structural_optimizer.py` |
+
+## Results (test ROC-AUC, full-history test)
+
+| Task | Structural optimizer | GraphSAGE baseline | Released model | Paper |
+|---|---|---|---|---|
+| rel-f1 driver-top3 (3 seeds) | 90.99 ± 0.44 | 90.02 ± 0.72 | 90.33 | 86.82 |
+| rel-f1 driver-dnf (3 seeds) | 81.44 ± 0.30 | 80.10 ± 0.41 | 80.41 | 78.21 |
+| rel-trial study-outcome (1 seed) | 68.15 | 68.29 | – | 72.35 |
+
+Details, including what each part contributes: the blog (`report/blog.md`, Sections 6–8)
+and `experiments/results/README.md`.
 
 ## Rubric checklist
 
 PR (50)
-- [ ] Correctness: Test 1 (`E‖g‖₀` vs open rate) ✓; Test 2 (template edges, in review); Test 3 (gated sum, in review); Test 4 (all flags off = plain GNN); Test 5 (one rel-f1 epoch); `test/contrib` and flake8 clean
-- [ ] Documentation: PyG docstrings (math, `Args:`, shapes, `Example:`) for every public class
-- [ ] Integration: `HeteroData`, `NeighborLoader`, any convolution, CPU and CUDA; docs index; `CHANGELOG.md`
-- [ ] Ease of use: usage snippet; `examples/contrib/structural_optimizer_relbench.py`; every step behind a flag
+- [x] Correctness: Tests 1–5; `test/contrib` 92 passed, 11 skipped; flake8 and yapf clean
+- [x] Documentation: PyG docstrings (math, `Args:`, shapes, `Example:`) for every public class
+- [x] Integration: `HeteroData`, `NeighborLoader`, any convolution (GAT and GraphConv tested), CPU; CUDA test written but not yet run on a GPU; `CHANGELOG.md`
+- [x] Ease of use: usage snippet; `examples/contrib/structural_optimizer_relbench.py`; every step behind a flag
+- [ ] Upstream PR to pyg-team/pytorch_geometric opened
 
 Blog (25) + Medium (5)
-- [ ] Motivation and method; implementation and deviations from the authors' code; code snippets; figures; published on Medium
+- [x] Motivation and method; implementation and deviations from the authors' code; code snippets; figures
+- [ ] Published on Medium

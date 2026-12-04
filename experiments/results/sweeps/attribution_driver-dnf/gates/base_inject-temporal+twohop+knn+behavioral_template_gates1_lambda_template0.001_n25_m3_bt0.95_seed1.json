@@ -1,0 +1,395 @@
+{
+  "open_templates": 78,
+  "templates": {
+    "races/next__f2p_circuitId/races": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/next__f2p_driverId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/next__f2p_constructorId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/next__f2p_constructorId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "standings/next__f2p_driverId/standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/next__f2p_constructorId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/next__f2p_driverId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/next__f2p_constructorId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/knn/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/behavioral__qualifying__f2p_driverId/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/behavioral__standings__f2p_driverId/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/behavioral__results__f2p_driverId/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "circuits/2hop__rev_f2p_circuitId__races__rev_f2p_raceId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "circuits/2hop__rev_f2p_circuitId__races__rev_f2p_raceId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "circuits/2hop__rev_f2p_circuitId__races__rev_f2p_raceId/standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "circuits/2hop__rev_f2p_circuitId__races__rev_f2p_raceId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "circuits/2hop__rev_f2p_circuitId__races__rev_f2p_raceId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_raceId__races__f2p_circuitId/circuits": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_raceId__races__rev_f2p_raceId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_raceId__races__rev_f2p_raceId/standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_raceId__races__rev_f2p_raceId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_raceId__races__rev_f2p_raceId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "races/2hop__rev_f2p_raceId__qualifying__f2p_driverId/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "races/2hop__rev_f2p_raceId__qualifying__f2p_constructorId/constructors": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_driverId__drivers__rev_f2p_driverId/standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_driverId__drivers__rev_f2p_driverId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/2hop__rev_f2p_driverId__qualifying__f2p_raceId/races": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/2hop__rev_f2p_driverId__qualifying__f2p_constructorId/constructors": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "qualifying/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructors/2hop__rev_f2p_constructorId__qualifying__f2p_raceId/races": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructors/2hop__rev_f2p_constructorId__qualifying__f2p_driverId/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/2hop__f2p_raceId__races__f2p_circuitId/circuits": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/2hop__f2p_raceId__races__rev_f2p_raceId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/2hop__f2p_raceId__races__rev_f2p_raceId/standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/2hop__f2p_raceId__races__rev_f2p_raceId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/2hop__f2p_raceId__races__rev_f2p_raceId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "races/2hop__rev_f2p_raceId__constructor_standings__f2p_constructorId/constructors": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_standings/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructors/2hop__rev_f2p_constructorId__constructor_standings__f2p_raceId/races": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "standings/2hop__f2p_raceId__races__f2p_circuitId/circuits": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "standings/2hop__f2p_raceId__races__rev_f2p_raceId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "standings/2hop__f2p_raceId__races__rev_f2p_raceId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "standings/2hop__f2p_raceId__races__rev_f2p_raceId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "standings/2hop__f2p_raceId__races__rev_f2p_raceId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "races/2hop__rev_f2p_raceId__standings__f2p_driverId/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "standings/2hop__f2p_driverId__drivers__rev_f2p_driverId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "standings/2hop__f2p_driverId__drivers__rev_f2p_driverId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/2hop__rev_f2p_driverId__standings__f2p_raceId/races": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/2hop__f2p_raceId__races__f2p_circuitId/circuits": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/2hop__f2p_raceId__races__rev_f2p_raceId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/2hop__f2p_raceId__races__rev_f2p_raceId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/2hop__f2p_raceId__races__rev_f2p_raceId/standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/2hop__f2p_raceId__races__rev_f2p_raceId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "races/2hop__rev_f2p_raceId__constructor_results__f2p_constructorId/constructors": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructor_results/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructors/2hop__rev_f2p_constructorId__constructor_results__f2p_raceId/races": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_raceId__races__f2p_circuitId/circuits": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_raceId__races__rev_f2p_raceId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_raceId__races__rev_f2p_raceId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_raceId__races__rev_f2p_raceId/standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_raceId__races__rev_f2p_raceId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "races/2hop__rev_f2p_raceId__results__f2p_driverId/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "races/2hop__rev_f2p_raceId__results__f2p_constructorId/constructors": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_driverId__drivers__rev_f2p_driverId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_driverId__drivers__rev_f2p_driverId/standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/2hop__rev_f2p_driverId__results__f2p_raceId/races": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "drivers/2hop__rev_f2p_driverId__results__f2p_constructorId/constructors": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/qualifying": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/constructor_standings": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "results/2hop__f2p_constructorId__constructors__rev_f2p_constructorId/constructor_results": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructors/2hop__rev_f2p_constructorId__results__f2p_raceId/races": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    },
+    "constructors/2hop__rev_f2p_constructorId__results__f2p_driverId/drivers": {
+      "prob_open": 0.9621,
+      "sigmoid": 0.6976,
+      "open": true
+    }
+  }
+}

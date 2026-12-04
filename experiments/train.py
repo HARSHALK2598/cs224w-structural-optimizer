@@ -31,6 +31,7 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,6 +87,10 @@ DEFAULTS: Dict[str, Any] = dict(
     gate_lr=0.0,  # --model filter: learning rate of the gates (0: --lr)
     gate_init=2.0,  # --model filter: initial gate logit
     gate_temperature=2. / 3.,  # --model filter: Hard-Concrete temperature
+    # > 0: lower the temperature geometrically from gate_temperature to this
+    # value after gate_warmup_epochs (the authors' schedule); 0 keeps it fixed
+    gate_temperature_end=0.0,
+    gate_warmup_epochs=0,
     # Structural injection (step B):
     inject='',  # comma-separated subset of INJECTIONS; '' for none
     knn_n=10,  # KNN neighbours n per node (also the behavioural cap)
@@ -94,6 +99,12 @@ DEFAULTS: Dict[str, Any] = dict(
     inject_tables='',  # KNN/behavioural tables: '' (task's), 'all' or a list
     lambda_template=0.0,  # --template-gates: weight of the template penalty
     beta_vib=0.0,  # > 0: the variational bottleneck with this KL weight
+    weight_decay=0.0,  # Adam weight decay
+    embedding_dropout=0.0,  # dropout on every embedding h0 (a control)
+    # Evaluation-mode gate thresholds tried on validation each epoch
+    # (comma-separated, as in the authors' code); '' keeps 0.5:
+    gate_thresholds='',
+    temporal_strategy='uniform',  # neighbour sampling: 'uniform' or 'last'
 )
 INJECTIONS = ('temporal', 'twohop', 'knn', 'behavioral')
 
@@ -106,7 +117,12 @@ RESULT_FIELDS = [
     'lambda_table', 'gate_lr', 'gate_init', 'gate_temperature',
     'open_columns', 'open_tables', 'inject', 'knn_n', 'temporal_m',
     'behavioral_threshold', 'inject_tables', 'injected_relations',
-    'lambda_template', 'open_templates', 'beta_vib'
+    'lambda_template', 'open_templates', 'beta_vib', 'weight_decay',
+    'full_db', 'strict_time', 'num_layers', 'num_neighbors',
+    'temporal_strategy', 'gate_thresholds', 'gate_threshold',
+    'gate_temperature_end', 'gate_warmup_epochs', 'cross_subgraph_edges',
+    'all_rows_col_stats', 'column_switches', 'no_table_switches',
+    'embedding_dropout'
 ]
 
 
@@ -117,6 +133,32 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     for key, value in DEFAULTS.items():
         parser.add_argument(f'--{key.replace("_", "-")}', type=type(value),
                             default=None)
+    parser.add_argument('--full-db', action='store_true',
+                        help='Build the graph from the whole database, not '
+                        "cut at RelBench's test timestamp (the authors' "
+                        'released code; test seeds then see test-period '
+                        'rows). Not RelBench protocol.')
+    parser.add_argument('--strict-time', action='store_true',
+                        help='Sample only rows strictly older than the seed '
+                        "(the authors' code; RelBench includes the seed's "
+                        'own timestamp).')
+    parser.add_argument('--cross-subgraph-edges', action='store_true',
+                        help='KNN and behavioural edges may link nodes of '
+                        'different subgraphs (not newer); the default links '
+                        "only within a subgraph, as in the authors' code.")
+    parser.add_argument('--all-rows-col-stats', action='store_true',
+                        help='With --full-db, compute feature statistics '
+                        'from every row; the default uses rows before the '
+                        "first training date, as in the authors' code.")
+    parser.add_argument('--no-table-switches', action='store_true',
+                        help='--model filter: no table switches.')
+    parser.add_argument('--column-switches',
+                        choices=['column', 'channel', 'none'],
+                        default='channel',
+                        help='--model filter: one switch per embedding '
+                        "channel (after the encoder, as in the authors' "
+                        'code; the default) or per database column (inside '
+                        'the encoder; trains worse on rel-trial).')
     parser.add_argument('--template-gates', action='store_true',
                         help='A switch per injected relation (step C).')
     parser.add_argument('--gates-open', action='store_true',
@@ -158,7 +200,7 @@ def injections(args) -> List[str]:
 
 def schema_edge_types(data) -> List[Tuple[str, str, str]]:
     r"""The database's relations, without added temporal-continuity ones."""
-    return [et for et in data.edge_types if not et[1].startswith('next__')]
+    return [et for et in data.edge_types if not et[1].startswith('next_')]
 
 
 def prepare_graph(data, args):
@@ -179,14 +221,17 @@ class Injection(torch.nn.Module):
     every pair of relations :math:`A \to B \to C` with :math:`A \neq C`.
     Edges never reach a node from a subgraph with a later seed time."""
     def __init__(self, names: List[str], edge_types, tables: List[str],
-                 knn_n: int, behavioral_threshold: float):
+                 knn_n: int, behavioral_threshold: float,
+                 same_subgraph: bool = True):
         super().__init__()
         self.knn = torch.nn.ModuleList([
-            KNNEdges(table, k=knn_n) for table in tables
+            KNNEdges(table, k=knn_n, same_subgraph=same_subgraph)
+            for table in tables
         ] if 'knn' in names else [])
         self.behavioral = torch.nn.ModuleList([
             BehavioralEdges(table, via=et, threshold=behavioral_threshold,
-                            max_neighbors=knn_n) for table in tables
+                            max_neighbors=knn_n, same_subgraph=same_subgraph)
+            for table in tables
             for et in edge_types if et[2] == table and et[0] != table
         ] if 'behavioral' in names else [])
         self.two_hop = torch.nn.ModuleList(
@@ -236,7 +281,8 @@ def make_injection(args, data, entity_table: str) -> Optional[Injection]:
     else:
         tables = [entity_table]
     return Injection(names, schema_edge_types(data), tables, args.knn_n,
-                     args.behavioral_threshold)
+                     args.behavioral_threshold,
+                     not getattr(args, 'cross_subgraph_edges', False))
 
 
 class GloveTextEmbedding:
@@ -276,10 +322,14 @@ def text_embedder_cfg(name: str, device: torch.device):
     raise ValueError(f"Unknown text embedder '{name}'")
 
 
-def load_graph(dataset, task, text_embedder: str, device: torch.device):
+def load_graph(dataset, task, text_embedder: str, device: torch.device,
+               full_db: bool = False, early_col_stats: bool = True):
     r"""Builds the database graph, without the columns that leak the task's
-    label (:meth:`task.hidden_columns`)."""
-    db = dataset.get_db()
+    label (:meth:`task.hidden_columns`). With :obj:`full_db`, from the whole
+    database instead of RelBench's cut at the test timestamp; the feature
+    statistics then come from rows before the first training date
+    (:obj:`early_col_stats`, see :meth:`statistics_before`)."""
+    db = dataset.get_db(upto_test_timestamp=not full_db)
     col_to_stype_dict = get_stype_proposal(db)
     if text_embedder == 'none':  # Drop text columns (quick CPU runs).
         col_to_stype_dict = {
@@ -292,14 +342,47 @@ def load_graph(dataset, task, text_embedder: str, device: torch.device):
     # Hidden columns are dropped after materialisation, so one cache per
     # dataset serves every task (as in the official example).
     name = Path(str(dataset.name_or_path)).name
-    cache_dir = ROOT / 'data' / 'materialized' / name / text_embedder
-    return make_pkey_fkey_graph(
+    cache_dir = ROOT / 'data' / 'materialized' / name / (
+        text_embedder + ('_full_db' if full_db else ''))
+    data, col_stats_dict = make_pkey_fkey_graph(
         db,
         col_to_stype_dict=col_to_stype_dict,
         text_embedder_cfg=text_embedder_cfg(text_embedder, device),
         cache_dir=str(cache_dir),
         remove_columns=task.hidden_columns(),
     )
+    if full_db and early_col_stats:
+        train_table = task.get_table('train')
+        cutoff = train_table.df[train_table.time_col].min()
+        col_stats_dict = statistics_before(db, data, col_stats_dict, cutoff)
+    return data, col_stats_dict
+
+
+def statistics_before(db, data, col_stats_dict, cutoff):
+    r"""Recomputes the numerical and timestamp column statistics (mean,
+    standard deviation, quantiles, year range), which scale the features,
+    from the rows before :obj:`cutoff` (tables without a time column: all
+    rows), as in the authors' code. Category lists are kept, since they only
+    index the values. Tables with no rows before :obj:`cutoff` keep their
+    statistics."""
+    from torch_frame.data.stats import compute_col_stats
+    kinds = (torch_frame.numerical, torch_frame.timestamp)
+    out = {}
+    for name, stats in col_stats_dict.items():
+        table = db.table_dict[name]
+        df = table.df
+        if table.time_col is not None:
+            df = df[df[table.time_col] < cutoff]
+        stats = dict(stats)
+        if len(df) > 0:
+            for kind, cols in data[name].tf.col_names_dict.items():
+                if kind not in kinds:
+                    continue
+                for col in cols:
+                    if col in df.columns:
+                        stats[col] = compute_col_stats(df[col], kind)
+        out[name] = stats
+    return out
 
 
 def mae(true: np.ndarray, pred: np.ndarray) -> float:
@@ -356,10 +439,13 @@ def make_loaders(data, task, args) -> Dict[str, NeighborLoader]:
             ],
             time_attr='time',
             input_nodes=table_input.nodes,
-            input_time=table_input.time,
+            # --strict-time: rows strictly older than the seed (times are
+            # in seconds, so 1 s earlier):
+            input_time=(table_input.time - 1 if getattr(
+                args, 'strict_time', False) else table_input.time),
             transform=table_input.transform,
             batch_size=args.batch_size,
-            temporal_strategy='uniform',
+            temporal_strategy=getattr(args, 'temporal_strategy', 'uniform'),
             shuffle=split == 'train',
             num_workers=args.num_workers,
             persistent_workers=args.num_workers > 0,
@@ -478,7 +564,7 @@ class BaseModel(torch.nn.Module):
         )
         # Injected relations: temporal ones (already in data.edge_types)
         # and the per-batch ones; each gets its own convolution.
-        injected = [et for et in data.edge_types if et[1].startswith('next__')]
+        injected = [et for et in data.edge_types if et[1].startswith('next_')]
         injected += [] if injection is None else injection.edge_types
         self.gnn = GatedGraphSAGE(
             data.node_types, schema_edge_types(data), injected, channels,
@@ -527,6 +613,9 @@ class BaseModel(torch.nn.Module):
                                               batch.batch_dict)
         for node_type, rel_time in rel_time_dict.items():
             x_dict[node_type] = x_dict[node_type] + rel_time
+        p = getattr(self, 'embedding_dropout', 0.0)
+        if p > 0 and self.training:  # Standard dropout, as a control:
+            x_dict = {k: F.dropout(x, p) for k, x in x_dict.items()}
         return x_dict
 
     def structural_loss(self) -> Tensor:
@@ -548,10 +637,13 @@ class BaseModel(torch.nn.Module):
             return None
         with torch.no_grad():
             prob = gate.prob_open()
-            is_open = gate.logit.sigmoid() > gate.threshold
+            sigmoid = gate.logit.sigmoid()
+            is_open = sigmoid > gate.threshold
         return {
-            '/'.join(et): dict(prob_open=round(float(p), 4), open=bool(o))
-            for et, p, o in zip(self.gnn.gated_edge_types, prob, is_open)
+            '/'.join(et): dict(prob_open=round(float(p), 4),
+                               sigmoid=round(float(q), 4), open=bool(o))
+            for et, p, q, o in zip(self.gnn.gated_edge_types, prob, sigmoid,
+                                   is_open)
         }
 
     def gate_summary(self) -> Optional[Dict[str, Any]]:
@@ -585,11 +677,14 @@ class BaseModel(torch.nn.Module):
 class FilterModel(BaseModel):
     r"""Base with column and table gates.
 
-    Each table's row encoder runs in two halves, with the column gates in
-    between: the column encoders give :obj:`[N, C, channels]`, the gates
-    scale each column, then the ResNet mixes the columns. The table gates
-    scale :math:`h^{(0)}` (after the time encoding) of every table except
-    :obj:`entity_table`. With every gate open, the model is Base.
+    With :obj:`column_switches='column'`, each table's row encoder runs in
+    two halves, with the column gates in between: the column encoders give
+    :obj:`[N, C, channels]`, the gates scale each column, then the ResNet
+    mixes the columns. With :obj:`'channel'` (the authors' code), the encoder
+    runs whole and one gate per embedding channel scales :math:`h^{(0)}`
+    (after the time encoding) of every table. The table gates scale
+    :math:`h^{(0)}` of every table except :obj:`entity_table`. With every
+    gate open, the model is Base.
     """
     def __init__(self, data, col_stats_dict, channels: int, out_channels: int,
                  num_layers: int, aggr: str, entity_table: str,
@@ -599,7 +694,11 @@ class FilterModel(BaseModel):
                  nan_safe_numerical: bool = False,
                  injection: Optional[Injection] = None,
                  template_gates: bool = False, lambda_template: float = 0.0,
-                 beta_vib: float = 0.0):
+                 beta_vib: float = 0.0, column_switches: str = 'channel',
+                 table_switches: bool = True):
+        if column_switches not in ('column', 'channel', 'none'):
+            raise ValueError(f"'column_switches' must be 'column', "
+                             f"'channel' or 'none' (got '{column_switches}')")
         super().__init__(data, col_stats_dict, channels, out_channels,
                          num_layers, aggr, dedup_encoder, nan_safe_numerical,
                          injection, template_gates, lambda_template,
@@ -618,17 +717,28 @@ class FilterModel(BaseModel):
             ]
             for node_type in data.node_types
         }
+        self.column_switches = column_switches
+        if column_switches == 'channel':  # Switch c gates channel c:
+            self.col_names = {
+                node_type: [f'channel_{c}' for c in range(channels)]
+                for node_type in data.node_types
+            }
+        elif column_switches == 'none':  # Table switches only:
+            self.col_names = {node_type: [] for node_type in data.node_types}
         self.filter = RelationalFilter(
             num_columns={
                 node_type: len(cols)
                 for node_type, cols in self.col_names.items()
             },
-            table_types=[nt for nt in data.node_types if nt != entity_table],
+            table_types=[] if not table_switches else
+            [nt for nt in data.node_types if nt != entity_table],
             init_logit=gate_init,
             temperature=gate_temperature,
         )
 
     def encode_table(self, node_type: str, tf) -> Tensor:
+        if self.column_switches in ('channel', 'none'):
+            return super().encode_table(node_type, tf)
         resnet = self.encoder.encoders[node_type]
         x, _ = resnet.encoder(tf)  # [N, C, channels]
         if not self.gates_open:
@@ -639,7 +749,14 @@ class FilterModel(BaseModel):
 
     def encode(self, batch, entity_table: str) -> Dict[str, Tensor]:
         x_dict = super().encode(batch, entity_table)
-        return x_dict if self.gates_open else self.filter.gate_tables(x_dict)
+        if self.gates_open:
+            return x_dict
+        if self.column_switches == 'channel':  # g_T * h0, as h0 * column:
+            x_dict = {
+                node_type: self.filter.gate_columns(node_type, x)
+                for node_type, x in x_dict.items()
+            }
+        return self.filter.gate_tables(x_dict)
 
     def structural_loss(self) -> Tensor:
         r"""The penalty term :math:`\lambda \sum \mathbb{E}\|g\|_0 +
@@ -657,14 +774,17 @@ class FilterModel(BaseModel):
         with torch.no_grad():
             for node_type, gate in self.filter.column_gates.items():
                 prob, is_open = gate.prob_open(), threshold(gate)
+                sigmoid = gate.logit.sigmoid()
                 columns[node_type] = {
-                    col: dict(prob_open=round(float(p), 4), open=bool(o))
-                    for col, p, o in zip(self.col_names[node_type], prob,
-                                         is_open)
+                    col: dict(prob_open=round(float(p), 4),
+                              sigmoid=round(float(q), 4), open=bool(o))
+                    for col, p, q, o in zip(self.col_names[node_type], prob,
+                                            sigmoid, is_open)
                 }
             for node_type, gate in self.filter.table_gates.items():
                 tables[node_type] = dict(
                     prob_open=round(float(gate.prob_open()[0]), 4),
+                    sigmoid=round(float(gate.logit.sigmoid()[0]), 4),
                     open=bool(threshold(gate)[0]))
         out = dict(
             open_columns=sum(c['open'] for cols in columns.values()
@@ -677,6 +797,14 @@ class FilterModel(BaseModel):
 
 def build_model(args, data, col_stats_dict, out_channels: int,
                 entity_table: Optional[str] = None):
+    model = _build_model(args, data, col_stats_dict, out_channels,
+                         entity_table)
+    model.embedding_dropout = getattr(args, 'embedding_dropout', 0.0)
+    return model
+
+
+def _build_model(args, data, col_stats_dict, out_channels: int,
+                 entity_table: Optional[str] = None):
     injection = make_injection(args, data, entity_table)
     if args.model == 'base':
         return BaseModel(data, col_stats_dict, args.channels, out_channels,
@@ -693,7 +821,9 @@ def build_model(args, data, col_stats_dict, out_channels: int,
                            args.gate_temperature, args.gates_open,
                            args.nan_safe_numerical, injection,
                            args.template_gates, args.lambda_template,
-                           beta_vib=args.beta_vib)
+                           beta_vib=args.beta_vib,
+                           column_switches=args.column_switches,
+                           table_switches=not args.no_table_switches)
     raise NotImplementedError(f"Model '{args.model}' is not implemented yet")
 
 
@@ -759,13 +889,66 @@ def make_optimizer(model, args) -> torch.optim.Optimizer:
     if getattr(getattr(model, 'gnn', None), 'gate', None) is not None:
         gates += list(model.gnn.gate.parameters())
     if not gates or args.gate_lr <= 0:
-        return torch.optim.Adam(model.parameters(), lr=args.lr)
+        return torch.optim.Adam(model.parameters(), lr=args.lr,
+                                weight_decay=args.weight_decay)
     gate_ids = {id(p) for p in gates}
     rest = [p for p in model.parameters() if id(p) not in gate_ids]
     return torch.optim.Adam([
         dict(params=rest),
         dict(params=gates, lr=args.gate_lr),
-    ], lr=args.lr)
+    ], lr=args.lr, weight_decay=args.weight_decay)
+
+
+def gates_of(model) -> List[HardConcreteGate]:
+    return [m for m in model.modules() if isinstance(m, HardConcreteGate)]
+
+
+def gate_temperature(args, epoch: int) -> float:
+    r"""The switch temperature for :obj:`epoch` (1-based): fixed at
+    :obj:`args.gate_temperature`, or, with :obj:`args.gate_temperature_end >
+    0`, lowered geometrically to it after :obj:`args.gate_warmup_epochs`."""
+    start, end = args.gate_temperature, args.gate_temperature_end
+    if end <= 0:
+        return start
+    warmup = args.gate_warmup_epochs
+    fraction = max(0., (epoch - warmup) / max(1, args.epochs - warmup))
+    return start * (end / start)**fraction
+
+
+def set_gate_threshold(model, threshold: float) -> None:
+    for gate in gates_of(model):
+        gate.threshold = threshold
+
+
+def validate(model, loaders, task, spec: TaskSpec, device: torch.device,
+             thresholds: List[float]):
+    r"""Validation scores at each evaluation-mode gate threshold, as in the
+    authors' code; thresholds that give the same open gates share one
+    pass. Returns the best threshold and its scores, and leaves the model
+    at that threshold."""
+    entity_table = task.entity_table
+    scores, by_mask = {}, {}
+    for threshold in thresholds:
+        set_gate_threshold(model, threshold)
+        with torch.no_grad():
+            mask = tuple(
+                tuple((g.logit.sigmoid() > threshold).tolist())
+                for g in gates_of(model))
+        if mask not in by_mask:
+            by_mask[mask] = evaluate(
+                task, spec,
+                predict(model, loaders['val'], spec, entity_table, device),
+                'val')
+        scores[threshold] = by_mask[mask]
+    best = None
+    for threshold in thresholds:  # The first of equally good thresholds.
+        value = scores[threshold][spec.tune_metric]
+        if best is None or (value > scores[best][spec.tune_metric]
+                            if spec.higher_is_better else
+                            value < scores[best][spec.tune_metric]):
+            best = threshold
+    set_gate_threshold(model, best)
+    return best, scores[best]
 
 
 def fit(model, loaders, task, spec: TaskSpec, args, device: torch.device,
@@ -775,18 +958,29 @@ def fit(model, loaders, task, spec: TaskSpec, args, device: torch.device,
     optimizer = make_optimizer(model, args)
     entity_table = task.entity_table
     best, best_state, best_epoch, history = None, None, None, []
-    best_gates = None
+    best_gates, best_threshold = None, None
+    text = getattr(args, 'gate_thresholds', '')
+    thresholds = sorted({float(t) for t in text.split(',')}) if text else []
     for epoch in range(1, args.epochs + 1):
+        for gate in gates_of(model):
+            gate.temperature = gate_temperature(args, epoch)
         loss = train_epoch(model, loaders['train'], optimizer, spec,
                            entity_table, device, args.max_steps_per_epoch)
-        val = evaluate(
-            task, spec,
-            predict(model, loaders['val'], spec, entity_table, device), 'val')
+        threshold = None
+        if thresholds and gates_of(model):
+            threshold, val = validate(model, loaders, task, spec, device,
+                                      thresholds)
+        else:
+            val = evaluate(
+                task, spec,
+                predict(model, loaders['val'], spec, entity_table, device),
+                'val')
         gates = model.gate_summary() if hasattr(model,
                                                 'gate_summary') else None
         history.append(dict(epoch=epoch, loss=loss, **val))
         log(f'epoch {epoch:02d}  loss {loss:.4f}  ' +
             '  '.join(f'val {k} {v:.4f}' for k, v in val.items()) +
+            ('' if threshold is None else f'  threshold {threshold:g}') +
             ('' if gates is None else
              f'  penalty {model.structural_loss().item():.4f}' +
              ''.join(f'  {key.replace("_", " ")} {gates[key]}'
@@ -795,9 +989,11 @@ def fit(model, loaders, task, spec: TaskSpec, args, device: torch.device,
         if is_better(val[spec.tune_metric], best, spec.higher_is_better):
             best, best_epoch = val[spec.tune_metric], epoch
             best_state, best_val = copy.deepcopy(model.state_dict()), val
-            best_gates = gates
+            best_gates, best_threshold = gates, threshold
 
     model.load_state_dict(best_state)
+    if best_threshold is not None:
+        set_gate_threshold(model, best_threshold)
     test = evaluate(
         task, spec,
         predict(model, loaders['test'], spec, entity_table, device), 'test')
@@ -806,6 +1002,7 @@ def fit(model, loaders, task, spec: TaskSpec, args, device: torch.device,
         '  '.join(f'test {k} {v:.4f}' for k, v in test.items()))
     return dict(best_epoch=best_epoch, val=best_val, test=test,
                 history=history, gates=best_gates,
+                gate_threshold=best_threshold,
                 injected_relations=getattr(model, 'num_injected_relations',
                                            0))
 
@@ -840,6 +1037,16 @@ def result_row(args, spec: TaskSpec, out: Dict[str, Any],
                minutes=round(minutes, 2), text_embedder=args.text_embedder)
     if args.beta_vib > 0:
         row.update(beta_vib=args.beta_vib)
+    row.update(weight_decay=args.weight_decay, full_db=args.full_db,
+               strict_time=args.strict_time, num_layers=args.num_layers,
+               cross_subgraph_edges=args.cross_subgraph_edges,
+               all_rows_col_stats=args.all_rows_col_stats,
+               embedding_dropout=args.embedding_dropout,
+               num_neighbors=args.num_neighbors,
+               temporal_strategy=args.temporal_strategy)
+    if out.get('gate_threshold') is not None:
+        row.update(gate_thresholds=args.gate_thresholds,
+                   gate_threshold=out['gate_threshold'])
     if args.inject:
         row.update(inject=args.inject, knn_n=args.knn_n,
                    temporal_m=args.temporal_m,
@@ -852,9 +1059,13 @@ def result_row(args, spec: TaskSpec, out: Dict[str, Any],
     gates = out['gates']
     if gates is not None:  # Filter and/or template gates.
         row.update(gate_lr=args.gate_lr or args.lr, gate_init=args.gate_init,
-                   gate_temperature=round(args.gate_temperature, 4))
+                   gate_temperature=round(args.gate_temperature, 4),
+                   gate_temperature_end=args.gate_temperature_end,
+                   gate_warmup_epochs=args.gate_warmup_epochs)
     if gates is not None and 'open_columns' in gates:  # --model filter
         row.update(lambda_col=args.lambda_col, lambda_table=args.lambda_table,
+                   column_switches=args.column_switches,
+                   no_table_switches=args.no_table_switches,
                    open_columns=gates['open_columns'],
                    open_tables=gates['open_tables'])
     if gates is not None and 'open_templates' in gates:  # --template-gates
@@ -877,7 +1088,8 @@ def main() -> None:
     dataset = load_dataset(args.dataset)
     task = dataset.load_task(args.task)
     data, col_stats_dict = load_graph(dataset, task, args.text_embedder,
-                                      device)
+                                      device, args.full_db,
+                                      not args.all_rows_col_stats)
     data = prepare_graph(data, args)  # + temporal relations (--inject)
     spec = task_spec(task)
     loaders = make_loaders(data, task, args)

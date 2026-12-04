@@ -1,0 +1,2905 @@
+{
+  "open_columns": 576,
+  "open_tables": 0,
+  "columns": {
+    "races": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      }
+    },
+    "qualifying": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8018,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8018,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8029,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8024,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      }
+    },
+    "constructor_standings": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      }
+    },
+    "standings": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8024,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8027,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8018,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.9834,
+        "sigmoid": 0.8437,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9785,
+        "sigmoid": 0.8056,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.9783,
+        "sigmoid": 0.8037,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8042,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.803,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8031,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.9786,
+        "sigmoid": 0.8061,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8047,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9783,
+        "sigmoid": 0.8036,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.9785,
+        "sigmoid": 0.8051,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.9788,
+        "sigmoid": 0.8073,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8029,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8024,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.9789,
+        "sigmoid": 0.8087,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8028,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9791,
+        "sigmoid": 0.8099,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8016,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9783,
+        "sigmoid": 0.8042,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9795,
+        "sigmoid": 0.8131,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8047,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8033,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8033,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9785,
+        "sigmoid": 0.8054,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8028,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9792,
+        "sigmoid": 0.8109,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8018,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8024,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8032,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.803,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8017,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8024,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8026,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8029,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8027,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8034,
+        "open": true
+      }
+    },
+    "constructors": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      }
+    },
+    "drivers": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8018,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8026,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8018,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9785,
+        "sigmoid": 0.805,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8014,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8045,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8018,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8043,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8026,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.9785,
+        "sigmoid": 0.8056,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8028,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8032,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      }
+    },
+    "constructor_results": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      }
+    },
+    "circuits": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      }
+    },
+    "results": {
+      "channel_0": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_1": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_2": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8016,
+        "open": true
+      },
+      "channel_3": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8028,
+        "open": true
+      },
+      "channel_4": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8032,
+        "open": true
+      },
+      "channel_5": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_6": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8027,
+        "open": true
+      },
+      "channel_7": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_8": {
+        "prob_open": 0.9796,
+        "sigmoid": 0.814,
+        "open": true
+      },
+      "channel_9": {
+        "prob_open": 0.9791,
+        "sigmoid": 0.8098,
+        "open": true
+      },
+      "channel_10": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8026,
+        "open": true
+      },
+      "channel_11": {
+        "prob_open": 0.978,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_12": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8028,
+        "open": true
+      },
+      "channel_13": {
+        "prob_open": 0.9806,
+        "sigmoid": 0.8215,
+        "open": true
+      },
+      "channel_14": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8023,
+        "open": true
+      },
+      "channel_15": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8043,
+        "open": true
+      },
+      "channel_16": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8024,
+        "open": true
+      },
+      "channel_17": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8026,
+        "open": true
+      },
+      "channel_18": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_19": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8017,
+        "open": true
+      },
+      "channel_20": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.802,
+        "open": true
+      },
+      "channel_21": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8034,
+        "open": true
+      },
+      "channel_22": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8024,
+        "open": true
+      },
+      "channel_23": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_24": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_25": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8029,
+        "open": true
+      },
+      "channel_26": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_27": {
+        "prob_open": 0.9797,
+        "sigmoid": 0.8146,
+        "open": true
+      },
+      "channel_28": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_29": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8049,
+        "open": true
+      },
+      "channel_30": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8026,
+        "open": true
+      },
+      "channel_31": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_32": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8029,
+        "open": true
+      },
+      "channel_33": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8017,
+        "open": true
+      },
+      "channel_34": {
+        "prob_open": 0.9785,
+        "sigmoid": 0.8053,
+        "open": true
+      },
+      "channel_35": {
+        "prob_open": 0.9795,
+        "sigmoid": 0.8131,
+        "open": true
+      },
+      "channel_36": {
+        "prob_open": 0.9783,
+        "sigmoid": 0.8042,
+        "open": true
+      },
+      "channel_37": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8018,
+        "open": true
+      },
+      "channel_38": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8024,
+        "open": true
+      },
+      "channel_39": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_40": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8049,
+        "open": true
+      },
+      "channel_41": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8031,
+        "open": true
+      },
+      "channel_42": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.803,
+        "open": true
+      },
+      "channel_43": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_44": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8026,
+        "open": true
+      },
+      "channel_45": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8027,
+        "open": true
+      },
+      "channel_46": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8025,
+        "open": true
+      },
+      "channel_47": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_48": {
+        "prob_open": 0.978,
+        "sigmoid": 0.8019,
+        "open": true
+      },
+      "channel_49": {
+        "prob_open": 0.9788,
+        "sigmoid": 0.8076,
+        "open": true
+      },
+      "channel_50": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8043,
+        "open": true
+      },
+      "channel_51": {
+        "prob_open": 0.9786,
+        "sigmoid": 0.8057,
+        "open": true
+      },
+      "channel_52": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_53": {
+        "prob_open": 0.9784,
+        "sigmoid": 0.8049,
+        "open": true
+      },
+      "channel_54": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8027,
+        "open": true
+      },
+      "channel_55": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8021,
+        "open": true
+      },
+      "channel_56": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_57": {
+        "prob_open": 0.9812,
+        "sigmoid": 0.8259,
+        "open": true
+      },
+      "channel_58": {
+        "prob_open": 0.9782,
+        "sigmoid": 0.8029,
+        "open": true
+      },
+      "channel_59": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8022,
+        "open": true
+      },
+      "channel_60": {
+        "prob_open": 0.9793,
+        "sigmoid": 0.8114,
+        "open": true
+      },
+      "channel_61": {
+        "prob_open": 0.9792,
+        "sigmoid": 0.8105,
+        "open": true
+      },
+      "channel_62": {
+        "prob_open": 0.9781,
+        "sigmoid": 0.8026,
+        "open": true
+      },
+      "channel_63": {
+        "prob_open": 0.9802,
+        "sigmoid": 0.8181,
+        "open": true
+      }
+    }
+  },
+  "tables": {}
+}
