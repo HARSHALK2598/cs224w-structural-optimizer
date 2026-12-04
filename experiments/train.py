@@ -200,7 +200,7 @@ def injections(args) -> List[str]:
 
 def schema_edge_types(data) -> List[Tuple[str, str, str]]:
     r"""The database's relations, without added temporal-continuity ones."""
-    return [et for et in data.edge_types if not et[1].startswith('next__')]
+    return [et for et in data.edge_types if not et[1].startswith('next_')]
 
 
 def prepare_graph(data, args):
@@ -564,7 +564,7 @@ class BaseModel(torch.nn.Module):
         )
         # Injected relations: temporal ones (already in data.edge_types)
         # and the per-batch ones; each gets its own convolution.
-        injected = [et for et in data.edge_types if et[1].startswith('next__')]
+        injected = [et for et in data.edge_types if et[1].startswith('next_')]
         injected += [] if injection is None else injection.edge_types
         self.gnn = GatedGraphSAGE(
             data.node_types, schema_edge_types(data), injected, channels,

@@ -116,10 +116,10 @@ from torch_geometric.contrib.nn.models import (KNNEdges, StructuralOptimizer,
 from torch_geometric.contrib.transforms import TemporalContinuity
 from torch_geometric.contrib.utils import from_relbench
 
-# The database graph, plus temporal edges (prefixed 'next__'):
+# The database graph, plus temporal edges (prefixed 'next_'):
 data = TemporalContinuity()(from_relbench(dataset.get_db()))
-schema = [et for et in data.edge_types if not et[1].startswith('next__')]
-temporal = [et for et in data.edge_types if et[1].startswith('next__')]
+schema = [et for et in data.edge_types if not et[1].startswith('next_')]
+temporal = [et for et in data.edge_types if et[1].startswith('next_')]
 
 model = StructuralOptimizer(
     data.node_types, schema, channels=64, out_channels=1,

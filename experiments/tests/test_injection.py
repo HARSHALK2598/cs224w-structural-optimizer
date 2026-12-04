@@ -53,18 +53,18 @@ def test_temporal_relations(f1):
     _, data, _ = f1
     before = list(data.edge_types)
     out = train.prepare_graph(data, args_for('--inject', 'temporal'))
-    added = [et for et in out.edge_types if et[1].startswith('next__')]
+    added = [et for et in out.edge_types if et[1].startswith('next_')]
     # Records of the lasting entities (no time column): drivers,
     # constructors, circuits:
     assert {(et[0], et[1]) for et in added} == {
-        ('races', 'next__f2p_circuitId'),
-        ('qualifying', 'next__f2p_driverId'),
-        ('qualifying', 'next__f2p_constructorId'),
-        ('constructor_standings', 'next__f2p_constructorId'),
-        ('standings', 'next__f2p_driverId'),
-        ('constructor_results', 'next__f2p_constructorId'),
-        ('results', 'next__f2p_driverId'),
-        ('results', 'next__f2p_constructorId'),
+        ('races', 'next_f2p_circuitId'),
+        ('qualifying', 'next_f2p_driverId'),
+        ('qualifying', 'next_f2p_constructorId'),
+        ('constructor_standings', 'next_f2p_constructorId'),
+        ('standings', 'next_f2p_driverId'),
+        ('constructor_results', 'next_f2p_constructorId'),
+        ('results', 'next_f2p_driverId'),
+        ('results', 'next_f2p_constructorId'),
     }
     assert data.edge_types == before  # The loaded graph is unchanged.
     for edge_type in added:  # Older (or same time) -> newer only:
@@ -102,7 +102,7 @@ def test_injected_edges_reach_message_passing(f1, inject):
     torch.manual_seed(0)
     model = train.build_model(args, run_data, col_stats, 1, 'drivers')
     assert model.num_injected_relations > 0
-    injected = [et for et in run_data.edge_types if et[1].startswith('next__')]
+    injected = [et for et in run_data.edge_types if et[1].startswith('next_')]
     if model.injection is not None:
         injected += model.injection.edge_types
     assert len(injected) == model.num_injected_relations
