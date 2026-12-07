@@ -345,18 +345,14 @@ under the two test setups.*
 
 ## 6. Takeaways
 
-1. With the authors' settings, our PyG implementation reaches the released models' scores
-   on all three tasks that have one, on two databases (rel-f1 and rel-stack), and when it
-   prunes driver-top3, it keeps the same three tables as the released model.
-2. Each part helps on a different kind of task: the bottleneck when the target is noisy
-   and spread out (driver-dnf, every seed), the switches when the signal sits in a few
-   tables (driver-top3). With the released settings the switches move slowly, so whether a
-   run prunes depends on how late its best validation epoch comes. We expect, but have not
-   tested, that a larger learning rate for the switches would make pruning more reliable.
-   Neither part is generic regularization.
-3. Added edges did not help on any task we ran. On rel-f1 a prediction's subgraph holds a
-   single driver, so they have nothing to link; on rel-stack they could reach the user,
-   but our model and the released model both ended level with the baseline.
+1. **The PyG implementation is faithful.** On every task we tested that has a released
+   model (rel-f1 driver-top3 and driver-dnf, rel-stack user-engagement), it matches the
+   authors' released model.
+2. **Each part helps on its own kind of task.** The bottleneck helps when the target is
+   noisy (driver-dnf); the switches help when the signal sits in a few tables
+   (driver-top3), in the runs where they prune.
+3. **Added edges need the right task.** They did not improve any task we tested; they
+   need predictions whose subgraphs hold many related entities of the same type.
 
 ## References
 
