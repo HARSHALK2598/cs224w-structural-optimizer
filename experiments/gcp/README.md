@@ -3,7 +3,7 @@
 `cuda_test.sh` is a VM startup script. It installs CUDA torch and the PyG fork,
 runs `test/contrib` (the device test then also runs on `cuda:0`) and one
 `train.py --smoke` run, prints everything to the serial console, and powers the VM off.
-A T4 VM (`n1-standard-4`) costs about $0.50 per hour; the run takes 15–25 minutes.
+A T4 VM (`n1-standard-4`) costs about $0.50 per hour; the script itself runs for a few minutes.
 
 Run in Cloud Shell:
 
@@ -37,7 +37,7 @@ gcloud compute instances delete cuda-test --zone=us-central1-a --quiet
 
 `torch 2.12.0+cu126`, CUDA available. `test/contrib`: 94 passed, 10 skipped
 (`test_structural_optimizer_device` passed on `cpu` and `cuda:0`).
-`train.py --task driver-top3 --smoke` on the GPU: exit code 0. Startup to power-off took
+`train.py --task driver-top3 --smoke` on the GPU: exit code 0. The script ran for
 2 minutes. No T4 was free in 16 zones that day; the L4 command is the T4 one with
 `--machine-type=g2-standard-4 --accelerator=type=nvidia-l4,count=1`.
 The script's output is in Cloud Logging once the VM is off:
