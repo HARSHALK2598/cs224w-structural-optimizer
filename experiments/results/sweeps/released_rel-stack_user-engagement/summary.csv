@@ -1,0 +1,3 @@
+setting,seeds,val_mean,val_std,test_mean,test_std,best_epoch,minutes,open_columns,open_tables,open_templates
+base,1,0.9019,,0.9055,,5.0,39.28,,,
+filter_column_switches-channel_lc0_lt0_inject-temporal+twohop+knn+behavioral_template_gates1_lambda_template0_beta_vib0_n10_m5_bt0.8,1,0.9007,,0.9043,,9.0,120.91,1792.0,6.0,84.0

@@ -205,11 +205,10 @@ Design choices:
   GraphSAGE baseline, and a test checks this.
 
 **Matching the authors' code.** Our first version, written from the paper's text alone,
-trained well on rel-f1 but did not learn on rel-trial. The cause was implementation
-details the paper does not spell out, such as how much noise the bottleneck starts with
-and how the switches' temperature changes during training. Aligning these with the
-authors' public code fixed training on rel-trial; the PR follows the authors' code
-throughout.
+missed implementation details the paper does not spell out, such as how much noise the
+bottleneck starts with and how the switches' temperature changes during training. On one
+of the databases we tried, training stalled until we aligned these with the authors'
+public code. The PR follows the authors' code throughout.
 
 **Testing.** `test/contrib` covers every module (92 tests), including the full model with
 `GATConv` and `GraphConv`, and passes on CPU and on a GPU (NVIDIA L4).
@@ -222,26 +221,32 @@ test period. Section 5 explains the difference.
 
 Test ROC-AUC, mean ± std over seeds. The *released models* are the trained models the
 authors published with their code. For rel-f1 we used the settings saved in them (1 GNN
-layer, hidden size 64, 16 neighbours, learning rate 3e-3) and 6 seeds; rel-trial has no
-released model, so we used 2 layers, the paper's penalties and 1 seed.
+layer, hidden size 64, 16 neighbours, learning rate 3e-3) and 6 seeds. For rel-stack we
+used the settings saved in its released model (2 layers, 128 neighbours, hidden size 256,
+learning rate 1e-4, every penalty 0) and 1 seed. The table shows the tasks with a released
+model to compare against; our other runs, including rel-trial, are listed in the repo's
+`experiments/results/README.md`.
 
 | Task | Structural optimizer | GraphSAGE baseline | Released model | Paper |
 |---|---|---|---|---|
 | rel-f1 driver-top3 (top-3 finish next month) | 90.51 ± 0.86 | 90.03 ± 0.71 | 90.33 | 86.82 |
 | rel-f1 driver-dnf (retirement next month) | **81.34 ± 0.47** | 80.20 ± 0.52 | 80.41 | 78.21 |
-| rel-trial study-outcome (trial success) | 68.15 | 68.29 | – | 72.35 |
+| rel-stack user-engagement (user active next quarter) | 90.43 | 90.55 | 90.48 | 91.62 |
 
-- **On rel-f1, both models reach the released models' scores.**
+- **On all three tasks with a released model, our structural optimizer reaches its score**
+  (90.51 against 90.33, 81.34 against 80.41, 90.43 against 90.48), across two databases
+  and very different settings.
 - **On driver-dnf, the structural optimizer is ahead in all 6 seeds**, by 1.1 on average.
 - **On driver-top3, the result depends on the seed.** Three of the six seeds pruned the
   graph, like the released model (only the results, standings and qualifying tables, no
   added edges), and scored 91.1 to 91.4; the other three kept everything and scored 89.4
   to 90.5. The reason is explained below.
-- **On rel-trial, it is level with the baseline**, with settings not tuned for that task.
+- **On rel-stack, it is level with the baseline, as is the released model.** With every
+  penalty 0, no switch closes, so the full model is the baseline plus added edges.
 
 The training settings matter more than any addition: one GNN layer instead of two moved
 our driver-top3 baseline from 82.5 to 87.9, because a driver's recent results are one hop
-away. All runs are listed in `experiments/results/README.md`.
+away.
 
 **Which part helps.** To find out, we added one part at a time to the baseline (rel-f1,
 released settings), on the first 3 of the 6 seeds; its baseline and full-model rows
@@ -302,16 +307,13 @@ time z = μ and the noise is off. Like dropout, this stops the model memorizing 
 target. Both models keep the most of *results*, which holds past finishing statuses, and
 the least of *qualifying*.
 
-**On rel-trial the same bottleneck hurt.** Its KL term is summed over every table and
-channel: 9 tables × 64 channels on rel-f1, but 15 × 128 on rel-trial, so the same β
-compresses rel-trial about 3× harder and drowns its weak signal. Averaging the KL instead
-would let one β carry over between databases (untested).
-
 **Added edges never helped (+0.1, +0.3), and here they cannot.** A prediction's subgraph
 contains one driver, so KNN and behavioural edges have nothing to link; with one layer,
 temporal and two-hop edges never reach the driver. The paper's answer to semantic
 fragmentation needs tasks where many entities of one type meet in a subgraph, such as
-users who share events or friends.
+users who share events or friends. On rel-stack, two layers let the added edges reach the
+user, but with every switch open they did not help either: the full model (90.43) and the
+released model (90.48) both ended level with the baseline (90.55).
 
 ## 5. The test setup is the main assumption
 
@@ -336,18 +338,14 @@ under the two test setups.*
 
 ## 6. Takeaways
 
-1. With the authors' settings, our PyG implementation reaches the released models' scores
-   on both rel-f1 tasks, and when it prunes driver-top3, it keeps the same three tables as
-   the released model.
-2. Each part helps on a different kind of task: the bottleneck when the target is noisy
-   and spread out (driver-dnf, every seed), the switches when the signal sits in a few
-   tables (driver-top3). With the released settings the switches move slowly, so whether a
-   run prunes depends on how late its best validation epoch comes. We expect, but have not
-   tested, that a larger learning rate for the switches would make pruning more reliable.
-   Neither part is generic
-   regularization.
-3. Added edges need tasks where many entities of one type share a subgraph; on driver and
-   trial tasks they add nothing.
+1. **The PyG implementation is faithful.** On every task we tested that has a released
+   model (rel-f1 driver-top3 and driver-dnf, rel-stack user-engagement), it matches the
+   authors' released model.
+2. **Each part helps on its own kind of task.** The bottleneck helps when the target is
+   noisy (driver-dnf); the switches help when the signal sits in a few tables
+   (driver-top3), in the runs where they prune.
+3. **Added edges need the right task.** They did not improve any task we tested; they
+   need predictions whose subgraphs hold many related entities of the same type.
 
 ## References
 

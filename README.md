@@ -17,6 +17,7 @@ report/blog.md             the blog post; figures in report/figures/
 experiments/train.py       single entry point (Base, --model filter, --inject ...)
 experiments/sweep.py       resumable grid runner (YAML configs in experiments/sweeps/)
 experiments/kaggle/        runs a sweep config as a Kaggle notebook
+experiments/gcp/           GPU check on a Google Cloud VM
 experiments/benchmarks/    memory probe, bottleneck statistics, scoring the authors' models
 experiments/figures/       the blog's figures
 experiments/colab_*.ipynb  Colab notebooks; colab_dataset.ipynb runs any task
@@ -53,11 +54,13 @@ All merged on `contrib/structural-optimizer`.
 
 | Task | Structural optimizer | GraphSAGE baseline | Released model | Paper |
 |---|---|---|---|---|
-| rel-f1 driver-top3 (3 seeds) | 90.99 ± 0.44 | 90.02 ± 0.72 | 90.33 | 86.82 |
-| rel-f1 driver-dnf (3 seeds) | 81.44 ± 0.30 | 80.10 ± 0.41 | 80.41 | 78.21 |
+| rel-f1 driver-top3 (6 seeds) | 90.51 ± 0.86 | 90.03 ± 0.71 | 90.33 | 86.82 |
+| rel-f1 driver-dnf (6 seeds) | 81.34 ± 0.47 | 80.20 ± 0.52 | 80.41 | 78.21 |
 | rel-trial study-outcome (1 seed) | 68.15 | 68.29 | – | 72.35 |
+| rel-stack user-engagement (1 seed, released settings) | 90.43 | 90.55 | 90.48 | 91.62 |
 
-Details, including what each part contributes: the blog (`report/blog.md`, Sections 6–8)
+rel-f1: 3 seeds on CPU during development and 3 on an NVIDIA L4 with the final PR code, same
+settings. Details, including what each part contributes: the blog (`report/blog.md`, Section 4)
 and `experiments/results/README.md`.
 
 ## Rubric checklist
@@ -65,7 +68,7 @@ and `experiments/results/README.md`.
 PR (50)
 - [x] Correctness: Tests 1–5; `test/contrib` 92 passed, 11 skipped; flake8 and yapf clean
 - [x] Documentation: PyG docstrings (math, `Args:`, shapes, `Example:`) for every public class
-- [x] Integration: `HeteroData`, `NeighborLoader`, any convolution (GAT and GraphConv tested), CPU; CUDA test written but not yet run on a GPU; `CHANGELOG.md`
+- [x] Integration: `HeteroData`, `NeighborLoader`, any convolution (GAT and GraphConv tested), CPU and CUDA (`test/contrib` 94 passed on an NVIDIA L4, `experiments/gcp/`); `CHANGELOG.md`
 - [x] Ease of use: usage snippet; `examples/contrib/structural_optimizer_relbench.py`; every step behind a flag
 - [x] Upstream PRs opened: [#10950](https://github.com/pyg-team/pytorch_geometric/pull/10950) (structural optimizer), [#10949](https://github.com/pyg-team/pytorch_geometric/pull/10949) (`from_relbench` fix)
 
