@@ -110,8 +110,8 @@ loss = task_loss(pred, y) + model.structural_loss()
 - <strong>Off means baseline.</strong> With every flag off, <code>StructuralOptimizer</code> is exactly the
   GraphSAGE baseline, and a test checks this.</p>
 <p>Tests: <code>test/contrib</code> 92 passed, 11 skipped; experiment tests 61 passed. The full model is
-also tested with <code>GATConv</code> and <code>GraphConv</code> as the convolution, and on CUDA when a GPU is
-present (that case has not run on a GPU yet).</p>
+also tested with <code>GATConv</code> and <code>GraphConv</code> as the convolution, and on a GPU (NVIDIA L4:
+94 passed, with the device test on <code>cuda:0</code>).</p>
 <h2>4. Results</h2>
 <p>Test ROC-AUC on the full-history test (Section 7), mean ± std over 3 seeds unless marked.
 For rel-f1 we used the settings saved in the authors' released models (1 GNN layer, hidden

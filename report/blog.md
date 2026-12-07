@@ -143,8 +143,8 @@ Design choices:
   GraphSAGE baseline, and a test checks this.
 
 Tests: `test/contrib` 92 passed, 11 skipped; experiment tests 61 passed. The full model is
-also tested with `GATConv` and `GraphConv` as the convolution, and on CUDA when a GPU is
-present (that case has not run on a GPU yet).
+also tested with `GATConv` and `GraphConv` as the convolution, and on a GPU (NVIDIA L4:
+94 passed, with the device test on `cuda:0`).
 
 ## 4. Results
 
