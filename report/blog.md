@@ -337,10 +337,13 @@ under the two test setups.*
 ## 6. Takeaways
 
 1. With the authors' settings, our PyG implementation reaches the released models' scores
-   on both rel-f1 tasks, and on driver-top3 prunes the same way in half the seeds.
+   on both rel-f1 tasks, and when it prunes driver-top3, it keeps the same three tables as
+   the released model.
 2. Each part helps on a different kind of task: the bottleneck when the target is noisy
    and spread out (driver-dnf, every seed), the switches when the signal sits in a few
-   tables, but only in the runs where they actually prune. Neither is generic
+   tables (driver-top3). With the released settings the switches move slowly, so whether a
+   run prunes depends on how late its best validation epoch comes; a longer schedule or a
+   larger switch learning rate would make pruning more reliable. Neither part is generic
    regularization.
 3. Added edges need tasks where many entities of one type share a subgraph; on driver and
    trial tasks they add nothing.
