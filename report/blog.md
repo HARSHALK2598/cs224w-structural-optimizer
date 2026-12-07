@@ -1,7 +1,5 @@
 # Learning the Graph for Relational Deep Learning, in PyG
 
-<!-- Draft of the CS224W blog post (Medium). -->
-
 *Harshal Kulkarni, CS224W project. Code:
 [PyG `contrib` PR](https://github.com/HARSHALK2598/pytorch_geometric/tree/contrib/structural-optimizer),
 [experiments](https://github.com/HARSHALK2598/cs224w-structural-optimizer).*
@@ -17,14 +15,25 @@
 | **RelBench cutoff test** | RelBench's standard setup: test predictions use only rows before the test period |
 
 **Main assumption.** All numbers use the full-history test unless marked, because that is
-how the paper's code evaluates. Section 5 explains why this matters.
+how the paper's code evaluates. Section 7 explains why this matters.
 
 ## 1. Motivation
 
-Relational deep learning (lectures 13–16) trains GNNs directly on databases. Every row
+**GNNs in one paragraph.** A graph neural network (GNN) learns a vector, an *embedding*,
+for every node. In each layer, every node collects the embeddings of its neighbours (the
+*messages*), aggregates them, for example by a sum or mean, and combines the result with
+its own embedding through a small learned network. This is *message passing*. After *k*
+layers, a node's embedding summarizes its *k*-hop neighbourhood, and a final layer turns it
+into a prediction. When nodes and edges come in several types, a *heterogeneous* GNN keeps
+separate weights for each edge type; RelBench's standard model does this with GraphSAGE
+(Hamilton et al., 2017) layers.
+
+Relational deep learning (Fey et al., 2024) trains GNNs directly on databases. Every row
 becomes a node and every foreign-key link becomes an edge. In rel-f1, for example, a
 driver connects to their race results, standings and qualifying rows, and each result
-connects to its race and constructor.
+connects to its race and constructor. Each prediction has a time: to predict a driver's
+next month, the model samples a subgraph around that driver using only rows from before
+the prediction date, then runs message passing on it.
 
 This graph comes from the schema, not from the task. The paper (Cheng & Luo, ICML 2026)
 names two problems with it:
@@ -57,7 +66,7 @@ row) of table *T*, in order:
 - **Channel switches (2)** scale each channel of the row's embedding. During training they
   act as a learned dropout; at test time, a channel whose switch ends below the cut-off is
   removed. The paper calls them column-level switches; its code, and our default, put them
-  on embedding channels (Section 7).
+  on embedding channels (Section 6).
 - **Table switches (3)** keep or drop every row of a table at once.
 - **The bottleneck (4)**, a variational information bottleneck, acts on each embedding after
   the switches. It turns h_v into a noisy, compressed z_v, which is what the GNN passes on,
@@ -99,14 +108,14 @@ Course connections:
 
 Each addition is its own module in `torch_geometric.contrib`, so it can be used alone:
 
-| Class | Addition |
+| Class | Step in Section 2 |
 |---|---|
-| `HardConcreteGate` | the switches (1, 3) |
-| `RelationalFilter` | table and column switches (1) |
-| `KNNEdges`, `BehavioralEdges`, `TwoHopEdges`, `TemporalContinuity` | added edges (2) |
-| `GatedHeteroConv` | message passing with edge-type switches (3) |
-| `VariationalBottleneck` | bottleneck (4) |
-| `StructuralOptimizer` | all four, each behind a flag |
+| `HardConcreteGate` | every switch (steps 2, 3 and 5) |
+| `RelationalFilter` | channel and table switches (steps 2 and 3) |
+| `VariationalBottleneck` | bottleneck (step 4) |
+| `KNNEdges`, `BehavioralEdges`, `TwoHopEdges`, `TemporalContinuity` | added edges (step 5) |
+| `GatedHeteroConv` | message passing with a switch per added edge type (step 5) |
+| `StructuralOptimizer` | all of the above, each behind a flag |
 
 Usage on RelBench (from `examples/contrib/structural_optimizer_relbench.py`):
 
@@ -134,6 +143,64 @@ pred = model(x_dict, batch.edge_index_dict, 'drivers', batch.batch_dict,
 loss = task_loss(pred, y) + model.structural_loss()
 ```
 
+Three pieces of the code show how the additions work (abridged from the PR).
+
+**A switch that can be exactly 0 and still learn.** `HardConcreteGate` samples a
+"stretched" sigmoid: noise is pushed through the logit, stretched to the interval
+(γ, ζ) = (−0.1, 1.1) and clipped to [0, 1]. Clipping makes exactly 0 and exactly 1 likely
+outcomes, while the logit still gets gradients through the noise (the reparameterization
+trick). At test time the switch is a plain threshold:
+
+```python
+def forward(self):
+    if not self.training:  # Test time: a hard 0/1 switch.
+        return (self.logit.sigmoid() > self.threshold).float()
+    eps = torch.finfo(self.logit.dtype).eps
+    u = torch.rand(self.num_gates).clamp(eps, 1. - eps)  # Uniform noise.
+    s = ((u.log() - (-u).log1p() + self.logit) / self.temperature).sigmoid()
+    return (s * (self.zeta - self.gamma) + self.gamma).clamp(0., 1.)
+
+def l0_penalty(self):  # Expected number of open switches; differentiable.
+    shift = self.temperature * math.log(-self.gamma / self.zeta)
+    return (self.logit - shift).sigmoid().sum()
+```
+
+**The bottleneck: a learned mean and noise level per table.** `VariationalBottleneck` has
+two linear maps per table, one for the mean μ and one for the log-variance. Training
+samples z = μ + σ·ε; testing uses z = μ. The KL term to N(0, 1) is summed over channels and
+averaged over a table's rows. The log-variance map starts with zero weights and bias −2,
+so every row begins with the same small noise σ = e⁻¹ ≈ 0.37, as in the authors' code:
+
+```python
+mu = self.mu[node_type](x)
+logvar = self.logvar[node_type](x).clamp(-10.0, 10.0)  # exp() cannot overflow.
+if self.training:
+    out[node_type] = mu + (0.5 * logvar).exp() * torch.randn_like(mu)
+else:
+    out[node_type] = mu
+term = 0.5 * (mu.pow(2) + logvar.exp() - logvar - 1).sum(-1)
+kl = kl + term.mean()
+```
+
+**Added edges that never look ahead.** `KNNEdges` links each node to its most similar
+nodes by cosine similarity, computed in chunks so memory stays at chunk size × number of
+nodes. Before the top-*k*, every candidate that would break the rules is masked out: the
+node itself, any node from a later time, and any node from another prediction's subgraph:
+
+```python
+sim = x[start:end] @ x.t()                       # Similarity to every node.
+sim[target - start, target] = float('-inf')      # No self-loops.
+newer = node_time.view(1, -1) > node_time[start:end].view(-1, 1)
+sim.masked_fill_(newer, float('-inf'))           # No source newer than its target.
+other = group.view(1, -1) != group[start:end].view(-1, 1)
+sim.masked_fill_(other, float('-inf'))           # Same sampled subgraph only.
+value, index = sim.topk(k, dim=1)
+```
+
+Here `group` is the batch vector `NeighborLoader` gives every node (which seed's subgraph
+it was sampled for), and `node_time` is that seed's prediction time. The choice of
+neighbours carries no gradient; the edges' own switch decides whether they are used.
+
 Design choices:
 - **Added edges respect time.** They are built per batch, inside each prediction's own
   sampled subgraph, so they only connect rows from before that prediction's date.
@@ -143,180 +210,50 @@ Design choices:
   GraphSAGE baseline, and a test checks this.
 
 Tests: `test/contrib` 92 passed, 11 skipped; experiment tests 61 passed. The full model is
-also tested with `GATConv` and `GraphConv` as the convolution, and on CUDA when a GPU is
-present (that case has not run on a GPU yet).
+also tested with `GATConv` and `GraphConv` as the convolution, and on a GPU (NVIDIA L4:
+94 passed, with the device test on `cuda:0`).
 
-## 4. Results on rel-f1 driver-top3, and why
+## 4. Results
 
-The task: will a driver finish in the top 3 in the next month? Test ROC-AUC, mean ± std
-over 3 seeds unless marked. These rel-f1 runs predate the fixes of Section 7 (they used
-per-column switches, a fixed switch temperature and cross-subgraph KNN edges); Section 8
-revisits both rel-f1 tasks with the fixed implementation. We trained with three sets of
-settings:
-- **repo settings**: the paper's code's defaults, 2 GNN layers;
-- **checkpoint settings**: the settings saved inside the released model, 1 layer, learning
-  rate 3e-3;
-- **tuned settings**: chosen by us on validation, 1 layer and switch penalty 1e-4.
+Test ROC-AUC on the full-history test (Section 7), mean ± std over 3 seeds unless marked.
+For rel-f1 we used the settings saved in the authors' released models (1 GNN layer, hidden
+size 64, 16 neighbours, learning rate 3e-3); rel-trial has no released model, so we used
+2 layers and the paper's penalties. We ran rel-f1 twice: on a CPU during development, and
+again on a GPU (NVIDIA L4) with the final code of the PR.
 
-| Model | Repo settings | Checkpoint settings | Tuned settings | Paper |
+| Task | Structural optimizer | GraphSAGE baseline | Released model | Paper |
 |---|---|---|---|---|
-| GraphSAGE baseline, our implementation | 82.48 ± 5.75 | 90.22 ± 0.32 | **87.86 ± 0.83** | 81.48 ± 1.06 |
-| Structural optimizer, our implementation | 88.06 ± 0.83 | 89.90 ± 0.99 | **88.48 ± 1.05** | 86.82 |
-| Structural optimizer, paper's code (1 seed) | 84.52 | – | – | |
-| Released model | – | 90.33 | – | |
+| rel-f1 driver-top3 (top-3 finish next month), CPU | 90.99 ± 0.44 | 90.02 ± 0.72 | 90.33 | 86.82 |
+| rel-f1 driver-top3, GPU, final code | 90.03 ± 0.98 | 90.04 ± 0.87 | | |
+| rel-f1 driver-dnf (retirement next month), CPU | **81.44 ± 0.30** | 80.10 ± 0.41 | 80.41 | 78.21 |
+| rel-f1 driver-dnf, GPU, final code | **81.25 ± 0.66** | 80.29 ± 0.69 | | |
+| rel-trial study-outcome (trial success), 1 seed | 68.15 | 68.29 | – | 72.35 |
 
-Our implementation reproduces the released model, 89.90 vs 90.33, and beats the paper's
-86.82. Once both models are tuned, though, the structural optimizer is only 0.6 points
-above the baseline, within one standard deviation. Three mechanisms explain why.
+- **The baseline reproduces** between the two runs (within 0.2), and on rel-f1 both models
+  reach the released models' scores.
+- **On driver-dnf, the structural optimizer is ahead in all 6 seeds** (+1.3 on CPU, +1.0
+  on GPU).
+- **On driver-top3, the result depends on the seed.** Three of the six seeds pruned the
+  graph, like the released model (only the results, standings and qualifying tables, no
+  added edges), and scored 91.1 to 91.4; the other three kept everything and scored 89.4
+  to 90.5. Section 5 explains why.
+- **On rel-trial, it is level with the baseline**, with settings not tuned for that task.
 
-**One GNN layer carries the signal.** Whether a driver finishes top 3 depends mainly on
-their own recent results, standings and qualifying rows, all one hop away. A second layer
-adds races, circuits and constructors. That brings little signal and many more nodes, and
-with 1,353 training rows the model overfits. The baseline goes from 82.48 ± 5.75 with 2
-layers to 87.86 ± 0.83 with 1.
+Getting here taught two lessons. First, the training settings matter more than any
+addition: one GNN layer instead of two moved our driver-top3 baseline from 82.5 to 87.9,
+because a driver's recent results are one hop away. Second, small implementation details,
+of the kind a paper's text cannot cover in full, decided whether the method learned at all
+(Section 6). All runs, including the earlier ones, are listed in
+`experiments/results/README.md`.
 
-**The switches can barely move.**
-- A run is only 300 optimizer steps (6 per epoch, 50 epochs), and Adam moves a weight by at
-  most about the learning rate per step.
-- A switch starts at probability 0.88 (logit 2). At learning rate 1e-3 it can't go below
-  0.846; to close at threshold 0.5 it would need about 2,000 steps. Every switch in our
-  tuned runs ended between 0.848 and 0.878.
-- So pruning comes only from the threshold search. A threshold like 0.86 falls in the small
-  gap the penalty opened and closes the switches below it.
-- The released model, at 0.86, keeps only the results, standings and qualifying tables:
-  the same one-hop signal. Our runs with checkpoint settings did this for one seed, and kept
-  almost everything for the other two, with equal scores.
+## 5. Where each addition helps, and why
 
-![Figure 3](figures/fig3_switches.png)
-*Figure 3. Every switch over one training run with the tuned settings (seed 0). The grey
-lines are the six test-time cut-offs the threshold search tries.*
+To find which part of the structural optimizer is responsible, we added one part at a
+time to the baseline (rel-f1, released settings, 3 seeds each). As a control, we added
+standard dropout to the embeddings with p = 0.08, which matches the random scaling of the
+channel switches at the start of training (a relative spread of 0.30).
 
-**Only driver-to-driver edges are active.**
-- With one layer, only edges that point into the driver can change its prediction.
-  - Temporal edges link results to results, and their information would need a second
-    layer to reach the driver.
-  - Two-hop shortcuts need paths of length two, which a one-layer subgraph doesn't have.
-- We counted all 64,480 added edges in the test batches: every one was a KNN or
-  behavioural driver-to-driver edge.
-- These edges bring in other drivers' columns, such as nationality, which say little about
-  next month's result. So with every switch open, the structural optimizer is essentially
-  the baseline. With the paper's same-subgraph rule (Section 7), these edges disappear
-  entirely on rel-f1, since each prediction's subgraph holds only one driver.
-
-The last 2 points between our tuned baseline (87.86) and the checkpoint settings (90.22)
-come from settings we did not tune: learning rate, hidden size, neighbour count and
-penalties. Several checkpoint values fall outside the paper's own search ranges (Table 8).
-
-## 5. The test setup is the main assumption
-
-- Test predictions are monthly, from 2010-03 to 2013-03: the same 42 drivers, about 17
-  times each.
-- Under the full-history test, a 2012 prediction sees every race before 2012, including
-  the races that decided that driver's earlier test labels. Under the RelBench cutoff test,
-  it sees only rows before 2010.
-- No prediction sees its own answer. We checked that no sampled row and no added edge comes
-  from after a prediction's own date.
-- But recent form is exactly the signal that matters (Section 4). The full-history test is
-  therefore an easier task, and its scores are not comparable with RelBench numbers.
-
-| Test ROC-AUC | Full-history test | RelBench cutoff test |
-|---|---|---|
-| Released model | 90.33 | 83.98 |
-| Structural optimizer, paper's code, repo settings (1 seed) | 84.52 | 78.35 |
-| Structural optimizer, our implementation, repo settings | 88.06 ± 0.83 | 75.11 ± 2.62 |
-| GraphSAGE baseline, our implementation, repo settings | 82.48 ± 5.75 | 78.42 ± 0.89 |
-
-Under the cutoff, the structural optimizer falls below the baseline. A plausible reason is
-that its extra parameters fit recent-form signals that are up to three years stale under
-the cutoff. We did not test this.
-
-![Figure 2](figures/fig2_test_setups.png)
-*Figure 2. Three of one driver's 30 monthly test predictions, and the rows each may read
-under the two test setups.*
-
-## 6. A second task: rel-f1 driver-dnf
-
-The task: will a driver fail to finish (DNF) a race in the next month? We used the tuned
-settings from driver-top3 unchanged, with the full-history test and 3 seeds.
-
-| Test ROC-AUC | Seed 0 | Seed 1 | Seed 2 | Mean ± std |
-|---|---|---|---|---|
-| GraphSAGE baseline | 78.93 | 79.45 | 79.44 | **79.27 ± 0.30** |
-| Structural optimizer | 79.45 | 79.46 | 79.47 | **79.46 ± 0.01** |
-| Paper, structural optimizer | | | | 78.21 |
-| Released model (checkpoint settings) | | | | 80.41 |
-
-- Both models beat the paper's number, and are level with each other.
-- No switch closed: with 2,250 training steps the switches moved further (to 0.59–0.83) but
-  validation chose the 0.5 cut-off every time. The released model also keeps everything.
-- The gap to the released model is not like-for-like: it used its own checkpoint settings.
-- Under the RelBench cutoff test, the released model drops from 80.41 to 72.02.
-
-## 7. rel-trial study-outcome: a failure, and what fixed it
-
-The task: will a clinical trial succeed? Paper: baseline 69.44 ± 0.53, structural optimizer
-72.35. No released model exists. The run needs 14+ GB of memory, so it ran on Kaggle CPUs.
-
-**The first result was a clear failure.** With the settings from driver-top3, the
-structural optimizer scored 59.13 ± 2.30 on test against the baseline's 66.57 ± 1.39, and
-its training loss stayed near 0.65 for all 50 epochs: it learned almost nothing. A second
-layer did not help (57.13); for the baseline it did (68.59), since a trial's conditions,
-drugs and sponsors sit two hops away, behind link tables.
-
-**Ablations found no single broken part.** Turning on one addition at a time (10 epochs),
-each of the bottleneck, the switches and the added edges slowed training on its own
-(training loss 0.639–0.644 against the baseline's 0.630). What they share is noise during
-training, which a strong signal (rel-f1) survives and a weak one (rel-trial) does not.
-
-**Comparing with the paper's code found five differences**, none fixed by the paper's text:
-
-| | Paper's code | Our first version | Now |
-|---|---|---|---|
-| Bottleneck noise at the start | spread 0.37 for every row | spread ≈ 1.0, row-dependent | **as theirs** |
-| Switch temperature | 2.0, lowered during training | fixed at 2/3 | **schedule as theirs** (option) |
-| KNN and behavioural edges | within a prediction's own subgraph | also across subgraphs (never later ones) | **as theirs** (default) |
-| Feature statistics (full-history test) | rows before the first training date | all rows | **as theirs** (default) |
-| Column switches | per embedding channel | per database column | **per channel** (default) |
-| Two-hop round trips A → B → A | included | excluded | excluded: through one foreign key they mostly return to the same row |
-
-The bottleneck still hurt after its fix, even at weight 1e-4: its KL penalty is summed over
-128 channels and 15 tables and outweighed the task loss. We turned it off for this task, as
-the authors did for 5 of their 9 released models.
-
-**Final round** (2 layers, 50 epochs, seed 0, the paper's penalties: column/table 1e-3,
-edge types 1e-2):
-
-| study-outcome | Validation | Test |
-|---|---|---|
-| GraphSAGE baseline | 65.87 | **68.29** |
-| Structural optimizer, per-channel switches | 66.65 | **68.15** |
-| Structural optimizer, per-column switches | 63.27 | 65.85 |
-| Paper: baseline / structural optimizer | – | 69.44 / 72.35 |
-
-- After the fixes, the structural optimizer trains normally and is level with the baseline.
-- Per-channel switches act like a learned dropout on the embedding; per-column switches
-  rescale the encoder's inputs every batch and train worse. Per-channel is now our default,
-  at the cost of no longer saying which database columns matter.
-- Nothing was pruned: every switch stayed on at the 0.5 cut-off, though the penalties were
-  still falling at epoch 50.
-- We remain about 1 point below the paper's baseline and 4 below its structural optimizer,
-  with one seed and settings not tuned for this task.
-
-**Other databases.** The authors released models for five more tasks, on rel-event, rel-hm,
-rel-stack and rel-amazon. These databases have tens of millions of rows: building the
-rel-event graph alone ran out of memory on a 33 GB machine (its friends table has 30
-million rows). Running them needs a memory-saving graph loader and GPUs, which were beyond
-our compute, so our results cover rel-f1 and rel-trial.
-
-## 8. Where each addition helps, and why
-
-With the fixed implementation and the released models' settings, the structural
-optimizer beats the GraphSAGE baseline on both rel-f1 tasks. To find out which part of it
-is responsible, we added one part at a time (3 seeds each). As a control, we also added
-standard dropout to the embeddings, with p = 0.08, which matches the random scaling of
-the channel switches at the start of training: a relative spread of 0.30.
-
-| Test ROC-AUC, 3 seeds | driver-top3 | driver-dnf |
+| Test ROC-AUC, 3 seeds (CPU runs) | driver-top3 | driver-dnf |
 |---|---|---|
 | GraphSAGE baseline | 90.02 ± 0.72 | 80.10 ± 0.41 |
 | + standard dropout | 90.03 ± 0.63 | 80.65 ± 0.86 |
@@ -325,86 +262,127 @@ the channel switches at the start of training: a relative spread of 0.30.
 | + bottleneck only | 89.95 ± 0.69 | **82.08 ± 0.20** |
 | + added edges only | 90.12 ± 0.37 | 80.44 ± 0.86 |
 | Full structural optimizer | **90.99 ± 0.44** | 81.44 ± 0.30 |
-| Released model | 90.33 | 80.41 |
 
-- **It is not generic regularization.** Matched dropout gives nothing on driver-top3 and an
-  inconsistent +0.6 on driver-dnf.
-- **On driver-top3, the gain comes from pruning, and only the combination prunes.** In two
-  of three seeds the full model kept just the results, standings and qualifying tables,
-  and no added edges, as the released model does. Those seeds scored 91.08 and 91.39; the
-  seed that kept everything scored 90.52. Table switches alone never pruned anything. A
-  top-3 finish depends on a driver's recent form, which sits in those three tables, so
-  dropping the rest removes noise: the paper's "information overload" at work.
-- **On driver-dnf, the gain comes from the bottleneck.** It is the only addition with a
-  large, consistent effect: +2.0, with every seed between 81.9 and 82.3. Retiring from a
-  race is largely random, so the signal is weak and spread out, and 11,411 training rows
-  are easy to overfit. Compressing every embedding toward a simple prior removes detail the
-  target cannot support. Nothing was pruned on this task.
-- **What the trained bottleneck keeps.** We measured our own driver-dnf model (fixed
-  implementation, released settings, β = 1e-3, seed 0; test 82.10) on the validation rows,
-  computing each row's μ and σ from the trained bottleneck (medians over rows and channels;
-  `experiments/benchmarks/bottleneck_stats.py`):
+**It is not generic regularization.** Matched dropout gives nothing on driver-top3 and an
+inconsistent +0.6 on driver-dnf.
 
-  | Table | Noise σ | Signal \|μ\| | Signal / noise \|μ\|/σ | Released model: σ, \|μ\|/σ |
-  |---|---|---|---|---|
-  | results | 1.70 | 0.34 | **0.20** | 1.66, 0.18 |
-  | drivers | 2.26 | 0.27 | 0.12 | 1.75, 0.21 |
-  | standings | 2.36 | 0.26 | 0.11 | 2.09, 0.13 |
-  | qualifying | 1.87 | 0.12 | **0.07** | 1.60, 0.09 |
+**On driver-top3, pruning helps when it happens.** Over the six runs (CPU and GPU), the
+three seeds that kept just the results, standings and qualifying tables, and no added
+edges, scored 91.08, 91.39 and 91.15; the three that kept everything scored 90.52, 89.35
+and 89.60. A top-3 finish depends on recent form, which sits in those three tables, so
+dropping the rest removes noise: the paper's "information overload" at work. Whether a
+seed prunes depends on which epoch scores best on validation: the pruned runs peaked late
+(epochs 24, 26 and 47), the others early (epochs 2, 4 and 5), before the switches had
+moved. Only the combination prunes; table switches alone never did. The reason is how
+little the switches move:
 
-  The last column is the authors' released driver-dnf model, measured the same way with
-  their code on the same validation subgraphs.
+- A switch starts at probability 0.88 (logit 2), and Adam moves its logit by at most about
+  the learning rate per step. A driver-top3 run is only 300 steps (6 per epoch), so a
+  switch can lose only a few hundredths.
+- Pruning therefore comes from the test-time cut-off search: a cut-off such as 0.86 falls
+  in the small gap the penalty opened and closes the switches below it (Figure 2).
 
-  - The training noise is heavy: σ grew from 0.37 at the start to about 2, above the
-    prior's 1, while |μ| stays near 0.1–0.3 (embeddings entering are about 0.6). Each
-    channel is mostly noise during training; at test time z = μ and the noise is off. Like
-    dropout, this stops the model memorizing the details of a noisy target.
-  - The bottleneck ranks the tables: it keeps a lot of *results*, which holds a driver's
-    past finishing statuses, earlier retirements included, and the least of *qualifying*.
-    The released model shows the same ranking, except that it keeps the most of
-    *drivers*.
-  - Open question: the KL penalizes σ above 1, yet σ grew above 1, in the released model
-    too (1.6–2.1), so this is a property of the method rather than of our implementation.
-    A possible reason is the LayerNorm after each message-passing layer, which removes
-    overall scale; we have not tested it. (One model each, one task.)
-- **On rel-trial, the same bottleneck hurt** (Section 7). The KL term is summed over every
-  table and channel (Section 2), so its size grows with the database:
+![Figure 2](figures/fig2_switches.png)
+*Figure 2. Every switch over one training run on driver-top3 (300 steps). The grey lines
+are the six test-time cut-offs the search tries; the switches never leave a narrow band.*
 
-  | | Tables | Channels | KL terms summed |
-  |---|---|---|---|
-  | rel-f1, released settings | 9 | 64 | 576 |
-  | rel-trial | 15 | 128 | 1,920 |
+**On driver-dnf, the gain comes from the bottleneck:** +2.0, with every seed between 81.9
+and 82.3, the only large and consistent effect. Retiring from a race is largely random, so
+the signal is weak and spread out, and 11,411 training rows are easy to overfit.
+Compressing every embedding toward a simple prior removes detail the target cannot
+support. We measured what the trained bottleneck keeps, per table, on the validation rows
+(medians; `experiments/benchmarks/bottleneck_stats.py`), for our model and for the
+authors' released one:
 
-  The same β therefore compresses rel-trial about 3× harder than rel-f1, which drowned its
-  weak signal. Dividing the KL by tables × channels would make β mean "how hard to compress,
-  per channel" on every database, so one value could carry over between tasks. This adds no
-  new capability (it is the same as re-choosing β per database), and we have not tested
-  it.
-- **Added edges never helped (+0.1, +0.3).** On these tasks they cannot: a prediction's
-  subgraph contains one driver, so KNN and behavioural edges have nothing to link, and with
-  one layer, temporal and two-hop edges never reach the driver. The paper's idea for
-  semantic fragmentation needs tasks where many entities of one type meet in a subgraph,
-  such as users who share events or friends. We did not test those.
+| Table | Signal / noise \|μ\|/σ, ours | Released model |
+|---|---|---|
+| results | **0.20** | 0.18 |
+| drivers | 0.12 | 0.21 |
+| standings | 0.11 | 0.13 |
+| qualifying | **0.07** | 0.09 |
 
-Caveats: 3 seeds per arm; validation scores differ by at most about 0.5 points between
-arms, so only the bottleneck on driver-dnf is both large and consistent.
+During training each channel is mostly noise (σ ≈ 2, against |μ| ≈ 0.1–0.3); at test
+time z = μ and the noise is off. Like dropout, this stops the model memorizing a noisy
+target. Both models keep the most of *results*, which holds past finishing statuses, and
+the least of *qualifying*.
 
-## 9. Takeaways
+**On rel-trial the same bottleneck hurt.** Its KL term is summed over every table and
+channel: 9 tables × 64 channels on rel-f1, but 15 × 128 on rel-trial, so the same β
+compresses rel-trial about 3× harder and drowns its weak signal. Averaging the KL instead
+would let one β carry over between databases (untested).
 
-1. With the authors' settings, our PyG implementation beats the released models on both
-   rel-f1 tasks (91.0 vs 90.3 on driver-top3, 81.4 vs 80.4 on driver-dnf, 3 seeds), and
-   prunes driver-top3 the same way.
-2. Details the paper leaves open matter: on rel-trial, differences from the authors' code
-   (noise scale, temperature schedule, edge scope, feature statistics, switch granularity)
-   decided whether the method learned at all.
-3. The method's parts help on different tasks for different reasons: switches when the
-   signal sits in a few tables, the bottleneck when the target is noisy and spread out.
-   Neither is generic regularization.
-4. Added edges, the paper's answer to semantic fragmentation, need tasks where many
-   entities of one type share a subgraph; on driver and trial tasks they add nothing.
-5. With settings tuned for another task, the full model is only level with a tuned
-   baseline (rel-trial, Section 7); its strengths, especially the bottleneck's weight,
-   depend on the task.
+**Added edges never helped (+0.1, +0.3), and here they cannot.** A prediction's subgraph
+contains one driver, so KNN and behavioural edges have nothing to link; with one layer,
+temporal and two-hop edges never reach the driver. The paper's answer to semantic
+fragmentation needs tasks where many entities of one type meet in a subgraph, such as
+users who share events or friends.
+
+## 6. rel-trial: what it took to make the method learn
+
+With the settings from driver-top3, the structural optimizer at first did not learn on
+rel-trial (59.1 on test, against the baseline's 66.6). Each addition slowed training on
+its own; what they share is noise during training, which a strong signal (rel-f1)
+survives and a weak one (rel-trial) does not.
+
+Our first version, written from the paper's text, differed from the authors' public code
+in five details. Aligning them is what made the method learn:
+
+| | Authors' code | Our first version | Now |
+|---|---|---|---|
+| Bottleneck noise at the start | 0.37 for every row | ≈ 1.0, row-dependent | as theirs |
+| Switch temperature | 2.0, lowered during training | fixed at 2/3 | schedule as theirs |
+| KNN and behavioural edges | within a prediction's subgraph | also across subgraphs (never later ones) | as theirs |
+| Feature statistics | rows before the first training date | all rows | as theirs |
+| Column switches | per embedding channel | per database column | per channel |
+
+After the fixes, with the bottleneck off for this task (as in 5 of the authors' 9 released
+models):
+
+| study-outcome, 2 layers, seed 0 | Validation | Test |
+|---|---|---|
+| GraphSAGE baseline | 65.87 | 68.29 |
+| Structural optimizer, per-channel switches | 66.65 | 68.15 |
+| Structural optimizer, per-column switches | 63.27 | 65.85 |
+
+The method now trains normally and is level with the baseline. Per-channel switches act
+like a learned dropout on the embedding, while per-column switches rescale the encoder's
+inputs every batch and train worse; per-channel is our default, at the cost of no longer
+saying which database columns matter. One difference we kept: two-hop shortcuts exclude
+round trips A → B → A, which through one foreign key mostly return to the same row.
+
+## 7. The test setup is the main assumption
+
+All our numbers use the authors' test setup, the full-history test. RelBench's standard
+cutoff test differs:
+
+- Test predictions are monthly, from 2010-03 to 2013-03, the same 42 drivers about 17
+  times each. Under the full-history test, a 2012 prediction sees every race before 2012;
+  under the RelBench cutoff test, only rows before 2010 (Figure 3).
+- No prediction sees its own answer: we checked that no sampled row and no added edge comes
+  from after a prediction's own date.
+- Later predictions do see earlier test periods' results, and recent form is exactly the
+  signal that matters. The two setups answer different questions: the full-history test
+  asks how well a model does when it is kept up to date with all past data, the RelBench
+  cutoff test how well it does when frozen at one date. Scores from one are not comparable
+  with the other: the released driver-top3 model scores 90.33 on the full-history test and
+  83.98 under the cutoff.
+
+![Figure 3](figures/fig3_test_setups.png)
+*Figure 3. Three of one driver's 30 monthly test predictions, and the rows each may read
+under the two test setups.*
+
+## 8. Takeaways
+
+1. With the authors' settings, our PyG implementation reaches the released models' scores
+   on both rel-f1 tasks, and on driver-top3 prunes the same way in half the seeds.
+2. Implementation details matter: on rel-trial, five of them decided whether the method
+   learned at all.
+3. Each part helps on a different kind of task: the bottleneck when the target is noisy
+   and spread out (driver-dnf, every seed), the switches when the signal sits in a few
+   tables, but only in the runs where they actually prune. Neither is generic
+   regularization.
+4. Added edges need tasks where many entities of one type share a subgraph; on driver and
+   trial tasks they add nothing.
 
 ## References
 
