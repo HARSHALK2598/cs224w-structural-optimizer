@@ -38,7 +38,7 @@ gcloud compute instances delete cuda-test --zone=us-central1-a --quiet
 `torch 2.12.0+cu126`, CUDA available. `test/contrib`: 94 passed, 10 skipped
 (`test_structural_optimizer_device` passed on `cpu` and `cuda:0`).
 `train.py --task driver-top3 --smoke` on the GPU: exit code 0. The script ran for
-2 minutes. No T4 was free in 16 zones that day; the L4 command is the T4 one with
+2 minutes. No T4 was free in any of more than a dozen zones tried that day; the L4 command is the T4 one with
 `--machine-type=g2-standard-4 --accelerator=type=nvidia-l4,count=1`.
 The script's output is in Cloud Logging once the VM is off:
 `gcloud logging read 'resource.type="gce_instance" AND "startup-script:"'
