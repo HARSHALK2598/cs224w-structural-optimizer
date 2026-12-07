@@ -56,7 +56,7 @@ for cfg in $SWEEPS; do
     p="experiments/results/sweeps/$name/$f"
     [ -f "$p" ] || continue
     echo "=== FILE $p ==="
-    sed 's/^/| /' "$p"
+    sed 's/^/| /' "$p"; echo
     echo "=== END $p ==="
   done
 done
