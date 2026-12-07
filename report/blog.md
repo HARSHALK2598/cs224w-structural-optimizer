@@ -39,33 +39,27 @@ only after training, for one prediction at a time.
 The *GraphSAGE baseline*, RelBench's standard GNN, which learns nothing about the graph,
 has three steps: encode each row's columns into a vector, run
 message passing over the database graph, and predict with an MLP. The structural
-optimizer keeps all three and inserts its additions between them. For one node *v* (one
-row) of table *T*, in order:
+optimizer keeps all three and inserts its additions between them. For one row of a
+table, in order:
 
-1. **Encode the row:** h_v = Encoder_T(columns of v) + time encoding, a vector of size *d*.
-2. **Channel switches:** h_v ← g_T ⊙ h_v, one switch per channel, g_T ∈ [0, 1]^d (a learned
-   dropout).
-3. **Table switch:** h_v ← s_T · h_v, one switch s_T ∈ [0, 1] per table (drops a whole
-   table).
-4. **Bottleneck:** z_v = μ_T(h_v) + σ_T(h_v) ⊙ ε with ε ~ N(0, I) (compresses h_v; at test
-   time, z_v = μ_T(h_v)).
-5. **Message passing** over the database's own edges plus the added edges; each added edge
+1. **Encode the row.** Its columns and a time encoding become a vector *h* of size *d*.
+2. **Channel switches.** Each of the *d* channels of *h* is multiplied by its own switch
+   between 0 and 1. During training this acts as a learned dropout; at test time, a channel
+   whose switch ends below a cut-off is removed. The paper describes them as column-level
+   switches; its code, and our default, put them on embedding channels (Section 6).
+3. **Table switch.** All of *h* is multiplied by one switch per table, so a closed switch
+   drops every row of that table at once.
+4. **Bottleneck.** A variational information bottleneck replaces *h* with a noisy,
+   compressed vector *z = μ(h) + σ(h)·ε*, where *ε* is random noise; at test time,
+   *z = μ(h)*. Only information the task needs survives.
+5. **Message passing** over the database's own edges plus the added edges. Each added edge
    type has its own on/off switch.
-6. **Prediction:** ŷ_v = MLP(final embedding of v).
+6. **Prediction.** An MLP turns the final embedding into the prediction.
 
-- **Channel switches (2)** scale each channel of the row's embedding. During training they
-  act as a learned dropout; at test time, a channel whose switch ends below the cut-off is
-  removed. The paper calls them column-level switches; its code, and our default, put them
-  on embedding channels (Section 6).
-- **Table switches (3)** keep or drop every row of a table at once.
-- **The bottleneck (4)**, a variational information bottleneck, acts on each embedding after
-  the switches. It turns h_v into a noisy, compressed z_v, which is what the GNN passes on,
-  so only information the task needs survives.
-- **Added edges (5)** are built for each batch from four templates:
-  - *temporal*: each record links to the same entity's previous *m* records;
-  - *two-hop shortcut*: A → B → C becomes a direct A → C edge;
-  - *KNN*: each driver links to its *n* most similar drivers;
-  - *behavioural*: drivers link when their linked rows look alike.
+The added edges of step 5 are built for each batch from four templates. *Temporal* edges
+link each record to the same entity's previous *m* records. *Two-hop shortcuts* turn
+A → B → C into a direct A → C edge. *KNN* edges link each driver to its *n* most similar
+drivers. *Behavioural* edges link drivers whose linked rows look alike.
 
 **How the switches work.** Each switch is a Hard-Concrete gate (Louizos et al.): a learned
 logit, sampled during training so it stays differentiable. At test time a switch is open
@@ -73,7 +67,7 @@ if *sigmoid(logit) > threshold*. The paper's code tries six thresholds from 0.5 
 keeps the one that scores best on validation.
 
 **The loss** adds a penalty on the expected number of open switches, and the bottleneck's
-KL divergence, which pulls every *z_v* toward pure noise, *N(0, 1)*:
+KL divergence, which pulls every *z* toward pure noise, *N(0, 1)*:
 
 ```
 loss = task loss + λ · E[number of open switches] + β · KL

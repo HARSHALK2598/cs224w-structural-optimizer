@@ -40,43 +40,33 @@ only after training, for one prediction at a time.</p>
 <p>The <em>GraphSAGE baseline</em>, RelBench's standard GNN, which learns nothing about the graph,
 has three steps: encode each row's columns into a vector, run
 message passing over the database graph, and predict with an MLP. The structural
-optimizer keeps all three and inserts its additions between them. For one node <em>v</em> (one
-row) of table <em>T</em>, in order:</p>
+optimizer keeps all three and inserts its additions between them. For one row of a
+table, in order:</p>
 <ol>
-<li><strong>Encode the row:</strong> h_v = Encoder_T(columns of v) + time encoding, a vector of size <em>d</em>.</li>
-<li><strong>Channel switches:</strong> h_v ← g_T ⊙ h_v, one switch per channel, g_T ∈ [0, 1]^d (a learned
-   dropout).</li>
-<li><strong>Table switch:</strong> h_v ← s_T · h_v, one switch s_T ∈ [0, 1] per table (drops a whole
-   table).</li>
-<li><strong>Bottleneck:</strong> z_v = μ_T(h_v) + σ_T(h_v) ⊙ ε with ε ~ N(0, I) (compresses h_v; at test
-   time, z_v = μ_T(h_v)).</li>
-<li><strong>Message passing</strong> over the database's own edges plus the added edges; each added edge
+<li><strong>Encode the row.</strong> Its columns and a time encoding become a vector <em>h</em> of size <em>d</em>.</li>
+<li><strong>Channel switches.</strong> Each of the <em>d</em> channels of <em>h</em> is multiplied by its own switch
+   between 0 and 1. During training this acts as a learned dropout; at test time, a channel
+   whose switch ends below a cut-off is removed. The paper describes them as column-level
+   switches; its code, and our default, put them on embedding channels (Section 6).</li>
+<li><strong>Table switch.</strong> All of <em>h</em> is multiplied by one switch per table, so a closed switch
+   drops every row of that table at once.</li>
+<li><strong>Bottleneck.</strong> A variational information bottleneck replaces <em>h</em> with a noisy,
+   compressed vector <em>z = μ(h) + σ(h)·ε</em>, where <em>ε</em> is random noise; at test time,
+   <em>z = μ(h)</em>. Only information the task needs survives.</li>
+<li><strong>Message passing</strong> over the database's own edges plus the added edges. Each added edge
    type has its own on/off switch.</li>
-<li>
-<p><strong>Prediction:</strong> ŷ_v = MLP(final embedding of v).</p>
-</li>
-<li>
-<p><strong>Channel switches (2)</strong> scale each channel of the row's embedding. During training they
-  act as a learned dropout; at test time, a channel whose switch ends below the cut-off is
-  removed. The paper calls them column-level switches; its code, and our default, put them
-  on embedding channels (Section 6).</p>
-</li>
-<li><strong>Table switches (3)</strong> keep or drop every row of a table at once.</li>
-<li><strong>The bottleneck (4)</strong>, a variational information bottleneck, acts on each embedding after
-  the switches. It turns h_v into a noisy, compressed z_v, which is what the GNN passes on,
-  so only information the task needs survives.</li>
-<li><strong>Added edges (5)</strong> are built for each batch from four templates:</li>
-<li><em>temporal</em>: each record links to the same entity's previous <em>m</em> records;</li>
-<li><em>two-hop shortcut</em>: A → B → C becomes a direct A → C edge;</li>
-<li><em>KNN</em>: each driver links to its <em>n</em> most similar drivers;</li>
-<li><em>behavioural</em>: drivers link when their linked rows look alike.</li>
+<li><strong>Prediction.</strong> An MLP turns the final embedding into the prediction.</li>
 </ol>
+<p>The added edges of step 5 are built for each batch from four templates. <em>Temporal</em> edges
+link each record to the same entity's previous <em>m</em> records. <em>Two-hop shortcuts</em> turn
+A → B → C into a direct A → C edge. <em>KNN</em> edges link each driver to its <em>n</em> most similar
+drivers. <em>Behavioural</em> edges link drivers whose linked rows look alike.</p>
 <p><strong>How the switches work.</strong> Each switch is a Hard-Concrete gate (Louizos et al.): a learned
 logit, sampled during training so it stays differentiable. At test time a switch is open
 if <em>sigmoid(logit) &gt; threshold</em>. The paper's code tries six thresholds from 0.5 to 0.9 and
 keeps the one that scores best on validation.</p>
 <p><strong>The loss</strong> adds a penalty on the expected number of open switches, and the bottleneck's
-KL divergence, which pulls every <em>z_v</em> toward pure noise, <em>N(0, 1)</em>:</p>
+KL divergence, which pulls every <em>z</em> toward pure noise, <em>N(0, 1)</em>:</p>
 <pre><code>loss = task loss + λ · E[number of open switches] + β · KL
 KL = Σ_tables mean_rows Σ_channels KL(N(μ, σ²) ‖ N(0, 1))
 </code></pre>
