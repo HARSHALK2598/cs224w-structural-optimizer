@@ -93,13 +93,11 @@ which tables and columns switch off is learned per task).</em></p>
     KNNEdges, StructuralOptimizer, TwoHopEdges)
 <span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">torch_geometric.contrib.transforms</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> TemporalContinuity
 <span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">torch_geometric.contrib.utils</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> from_relbench
-
 <span style="color: #60A0B0; font-style: italic"># The database graph, plus temporal edges (prefixed 'next_'):</span>
 data <span style="color: #666">=</span> TemporalContinuity()(from_relbench(dataset<span style="color: #666">.</span>get_db()))
 types <span style="color: #666">=</span> data<span style="color: #666">.</span>edge_types
 schema <span style="color: #666">=</span> [et <span style="color: #007020; font-weight: bold">for</span> et <span style="color: #007020; font-weight: bold">in</span> types <span style="color: #007020; font-weight: bold">if</span> <span style="color: #007020; font-weight: bold">not</span> et[<span style="color: #40A070">1</span>]<span style="color: #666">.</span>startswith(<span style="color: #4070A0">'next_'</span>)]
 temporal <span style="color: #666">=</span> [et <span style="color: #007020; font-weight: bold">for</span> et <span style="color: #007020; font-weight: bold">in</span> types <span style="color: #007020; font-weight: bold">if</span> et[<span style="color: #40A070">1</span>]<span style="color: #666">.</span>startswith(<span style="color: #4070A0">'next_'</span>)]
-
 model <span style="color: #666">=</span> StructuralOptimizer(
     data<span style="color: #666">.</span>node_types, schema, channels<span style="color: #666">=</span><span style="color: #40A070">64</span>, out_channels<span style="color: #666">=</span><span style="color: #40A070">1</span>,
     gated_tables<span style="color: #666">=</span>[nt <span style="color: #007020; font-weight: bold">for</span> nt <span style="color: #007020; font-weight: bold">in</span> data<span style="color: #666">.</span>node_types <span style="color: #007020; font-weight: bold">if</span> nt <span style="color: #666">!=</span> <span style="color: #4070A0">'drivers'</span>],
@@ -107,7 +105,6 @@ model <span style="color: #666">=</span> StructuralOptimizer(
                <span style="color: #666">*</span>TwoHopEdges<span style="color: #666">.</span>instances(schema)],
     injected_edge_types<span style="color: #666">=</span>temporal, template_gates<span style="color: #666">=</span><span style="color: #007020; font-weight: bold">True</span>, vib<span style="color: #666">=</span><span style="color: #007020; font-weight: bold">True</span>,
     lambda_table<span style="color: #666">=</span><span style="color: #40A070">1e-3</span>, lambda_template<span style="color: #666">=</span><span style="color: #40A070">1e-3</span>, beta_vib<span style="color: #666">=</span><span style="color: #40A070">1e-3</span>)
-
 <span style="color: #60A0B0; font-style: italic"># In the training loop, on a NeighborLoader batch:</span>
 pred <span style="color: #666">=</span> model(x_dict, batch<span style="color: #666">.</span>edge_index_dict, <span style="color: #4070A0">'drivers'</span>,
              batch<span style="color: #666">.</span>batch_dict, batch[<span style="color: #4070A0">'drivers'</span>]<span style="color: #666">.</span>seed_time,
@@ -129,7 +126,6 @@ trick). At test time the switch is a plain threshold:</p>
     s <span style="color: #666">=</span> (u<span style="color: #666">.</span>log() <span style="color: #666">-</span> (<span style="color: #666">-</span>u)<span style="color: #666">.</span>log1p() <span style="color: #666">+</span> <span style="color: #007020">self</span><span style="color: #666">.</span>logit) <span style="color: #666">/</span> <span style="color: #007020">self</span><span style="color: #666">.</span>temperature
     s <span style="color: #666">=</span> s<span style="color: #666">.</span>sigmoid()
     <span style="color: #007020; font-weight: bold">return</span> (s <span style="color: #666">*</span> (<span style="color: #007020">self</span><span style="color: #666">.</span>zeta <span style="color: #666">-</span> <span style="color: #007020">self</span><span style="color: #666">.</span>gamma) <span style="color: #666">+</span> <span style="color: #007020">self</span><span style="color: #666">.</span>gamma)<span style="color: #666">.</span>clamp(<span style="color: #40A070">0.</span>, <span style="color: #40A070">1.</span>)
-
 <span style="color: #60A0B0; font-style: italic"># The expected number of open switches (differentiable):</span>
 <span style="color: #007020; font-weight: bold">def</span><span style="color: #BBB"> </span><span style="color: #06287E">l0_penalty</span>(<span style="color: #007020">self</span>):
     shift <span style="color: #666">=</span> <span style="color: #007020">self</span><span style="color: #666">.</span>temperature <span style="color: #666">*</span> math<span style="color: #666">.</span>log(<span style="color: #666">-</span><span style="color: #007020">self</span><span style="color: #666">.</span>gamma <span style="color: #666">/</span> <span style="color: #007020">self</span><span style="color: #666">.</span>zeta)

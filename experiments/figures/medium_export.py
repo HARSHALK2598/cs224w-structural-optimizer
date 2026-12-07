@@ -76,6 +76,10 @@ def main() -> None:
         Path(page).unlink()
 
     html = html.replace('src="figures/', f'src="{base}/figures/')
+    # Medium splits a pasted code box at every empty line, so drop them:
+    html = re.sub(r'<pre.*?</pre>',
+                  lambda m: re.sub(r'\n\s*\n', '\n', m.group(0)), html,
+                  flags=re.S)
     (OUT / 'blog_medium.html').write_text(
         textwrap.dedent("""\
         <!doctype html><meta charset="utf-8">
