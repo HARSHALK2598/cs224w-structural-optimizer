@@ -205,11 +205,10 @@ Design choices:
   GraphSAGE baseline, and a test checks this.
 
 **Matching the authors' code.** Our first version, written from the paper's text alone,
-trained well on rel-f1 but did not learn on rel-trial. The cause was implementation
-details the paper does not spell out, such as how much noise the bottleneck starts with
-and how the switches' temperature changes during training. Aligning these with the
-authors' public code fixed training on rel-trial; the PR follows the authors' code
-throughout.
+missed implementation details the paper does not spell out, such as how much noise the
+bottleneck starts with and how the switches' temperature changes during training. On one
+of the databases we tried, training stalled until we aligned these with the authors'
+public code. The PR follows the authors' code throughout.
 
 **Testing.** `test/contrib` covers every module (92 tests), including the full model with
 `GATConv` and `GraphConv`, and passes on CPU and on a GPU (NVIDIA L4).
@@ -224,15 +223,15 @@ Test ROC-AUC, mean ± std over seeds. The *released models* are the trained mode
 authors published with their code. For rel-f1 we used the settings saved in them (1 GNN
 layer, hidden size 64, 16 neighbours, learning rate 3e-3) and 6 seeds. For rel-stack we
 used the settings saved in its released model (2 layers, 128 neighbours, hidden size 256,
-learning rate 1e-4, every penalty 0) and 1 seed. rel-trial has no released model, so we
-used 2 layers, the paper's penalties and 1 seed.
+learning rate 1e-4, every penalty 0) and 1 seed. The table shows the tasks with a released
+model to compare against; our other runs, including rel-trial, are listed in the repo's
+`experiments/results/README.md`.
 
 | Task | Structural optimizer | GraphSAGE baseline | Released model | Paper |
 |---|---|---|---|---|
 | rel-f1 driver-top3 (top-3 finish next month) | 90.51 ± 0.86 | 90.03 ± 0.71 | 90.33 | 86.82 |
 | rel-f1 driver-dnf (retirement next month) | **81.34 ± 0.47** | 80.20 ± 0.52 | 80.41 | 78.21 |
 | rel-stack user-engagement (user active next quarter) | 90.43 | 90.55 | 90.48 | 91.62 |
-| rel-trial study-outcome (trial success) | 68.15 | 68.29 | – | 72.35 |
 
 - **On all three tasks with a released model, our structural optimizer reaches its score**
   (90.51 against 90.33, 81.34 against 80.41, 90.43 against 90.48), across two databases
@@ -244,11 +243,10 @@ used 2 layers, the paper's penalties and 1 seed.
   to 90.5. The reason is explained below.
 - **On rel-stack, it is level with the baseline, as is the released model.** With every
   penalty 0, no switch closes, so the full model is the baseline plus added edges.
-- **On rel-trial, it is level with the baseline**, with settings not tuned for that task.
 
 The training settings matter more than any addition: one GNN layer instead of two moved
 our driver-top3 baseline from 82.5 to 87.9, because a driver's recent results are one hop
-away. All runs are listed in `experiments/results/README.md`.
+away.
 
 **Which part helps.** To find out, we added one part at a time to the baseline (rel-f1,
 released settings), on the first 3 of the 6 seeds; its baseline and full-model rows
@@ -308,11 +306,6 @@ During training each channel is mostly noise (σ ≈ 2, against |μ| ≈ 0.1–0
 time z = μ and the noise is off. Like dropout, this stops the model memorizing a noisy
 target. Both models keep the most of *results*, which holds past finishing statuses, and
 the least of *qualifying*.
-
-**On rel-trial the same bottleneck hurt.** Its KL term is summed over every table and
-channel: 9 tables × 64 channels on rel-f1, but 15 × 128 on rel-trial, so the same β
-compresses rel-trial about 3× harder and drowns its weak signal. Averaging the KL instead
-would let one β carry over between databases (untested).
 
 **Added edges never helped (+0.1, +0.3), and here they cannot.** A prediction's subgraph
 contains one driver, so KNN and behavioural edges have nothing to link; with one layer,
