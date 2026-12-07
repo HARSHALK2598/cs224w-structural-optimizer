@@ -12,6 +12,9 @@ statistics, the switch temperature schedule and the bottleneck's noise start (bl
 
 | Folder | What | Validation | Test |
 |---|---|---|---|
+| `sweeps/gpu_driver-top3` | final PR code on an NVIDIA L4, released settings, 3 seeds: baseline / full (1 of 3 seeds pruned) | 89.48 ± 0.29 / 89.55 ± 0.59 | 90.04 ± 0.87 / 90.03 ± 0.98 |
+| `sweeps/gpu_driver-dnf` | the same on driver-dnf | 80.53 ± 0.26 / 80.39 ± 0.33 | 80.29 ± 0.69 / 81.25 ± 0.66 |
+| `sweeps/released_rel-stack_user-engagement` | rel-stack, the released checkpoint's settings (2 layers, 128 neighbours, 256 channels, every penalty 0, bottleneck off), NVIDIA L4, seed 0: baseline / full | 90.19 / 90.07 | 90.55 / 90.43 |
 | `sweeps/attribution_driver-top3` | released settings, 3 seeds: baseline / + dropout 0.08 / + channel switches / + table switches / + bottleneck / + added edges / **full** | 89.03 ± 0.26 / 89.29 ± 0.18 / 89.27 ± 0.44 / 89.33 ± 0.19 / 89.49 ± 0.12 / 89.28 ± 0.31 / 89.27 ± 0.27 | 90.02 ± 0.72 / 90.03 ± 0.63 / 90.43 ± 0.14 / 89.39 ± 0.81 / 89.95 ± 0.69 / 90.12 ± 0.37 / **90.99 ± 0.44** |
 | `sweeps/attribution_driver-dnf` | the same on driver-dnf | 80.55 ± 0.08 / 80.39 ± 0.24 / 80.40 ± 0.23 / 80.34 ± 0.47 / 80.83 ± 0.14 / 80.30 ± 0.29 / 80.73 ± 0.06 | 80.10 ± 0.41 / 80.65 ± 0.86 / 80.68 ± 1.63 / 81.05 ± 0.96 / **82.08 ± 0.20** / 80.44 ± 0.86 / 81.44 ± 0.30 |
 | `sweeps/released_driver-top3` | released settings, seed 0: baseline / full (prunes to 3 tables, 0 added edges) | 88.79 / 89.18 | 89.44 / 91.35 |
