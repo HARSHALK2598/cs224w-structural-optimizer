@@ -4,19 +4,6 @@
 [PyG pull request #10950](https://github.com/pyg-team/pytorch_geometric/pull/10950),
 [experiments](https://github.com/HARSHALK2598/cs224w-structural-optimizer).*
 
-## Names used in this post
-
-| Name | Meaning |
-|---|---|
-| **GraphSAGE baseline** | RelBench's standard GNN model, with nothing learned about the graph |
-| **Structural optimizer** | the paper's method: the baseline plus four additions (Section 2) |
-| **Paper's code**, **released model** | the authors' GitHub code, and the trained model they published |
-| **Full-history test** | the paper's test setup: a prediction at time *t* may use every row before *t* |
-| **RelBench cutoff test** | RelBench's standard setup: test predictions use only rows before the test period |
-
-**Main assumption.** All numbers use the full-history test unless marked, because that is
-how the paper's code evaluates. Section 7 explains why this matters.
-
 ## 1. Motivation
 
 **GNNs in one paragraph.** A graph neural network (GNN) learns a vector, an *embedding*,
@@ -49,7 +36,8 @@ only after training, for one prediction at a time.
 
 ## 2. The structural optimizer
 
-The GraphSAGE baseline has three steps: encode each row's columns into a vector, run
+The *GraphSAGE baseline*, RelBench's standard GNN, which learns nothing about the graph,
+has three steps: encode each row's columns into a vector, run
 message passing over the database graph, and predict with an MLP. The structural
 optimizer keeps all three and inserts its additions between them. For one node *v* (one
 row) of table *T*, in order:
@@ -228,8 +216,13 @@ also tested with `GATConv` and `GraphConv` as the convolution, and on a GPU (NVI
 
 ## 4. Results
 
-Test ROC-AUC on the full-history test (Section 7), mean ± std over 3 seeds unless marked.
-For rel-f1 we used the settings saved in the authors' released models (1 GNN layer, hidden
+*Note:* all numbers use the paper's *full-history test*, where a prediction at time *t* may
+use every earlier row. RelBench's standard *cutoff test* uses only rows from before the
+test period. Section 7 explains the difference.
+
+Test ROC-AUC, mean ± std over 3 seeds unless marked. The *released models* are the trained
+models the authors published with their code. For rel-f1 we used the settings saved in
+the authors' released models (1 GNN layer, hidden
 size 64, 16 neighbours, learning rate 3e-3); rel-trial has no released model, so we used
 2 layers and the paper's penalties. We ran rel-f1 twice: on a CPU during development, and
 again on a GPU (NVIDIA L4) with the final code of the PR.

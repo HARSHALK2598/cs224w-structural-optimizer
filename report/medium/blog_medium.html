@@ -10,10 +10,6 @@ pre code { color: #1f4e8c; }</style>
 <p><em>Harshal Kulkarni, CS224W project. Code:
 <a href="https://github.com/pyg-team/pytorch_geometric/pull/10950">PyG pull request #10950</a>,
 <a href="https://github.com/HARSHALK2598/cs224w-structural-optimizer">experiments</a>.</em></p>
-<h2>Names used in this post</h2>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table1.png" alt="Table 1"></figure>
-<p><strong>Main assumption.</strong> All numbers use the full-history test unless marked, because that is
-how the paper's code evaluates. Section 7 explains why this matters.</p>
 <h2>1. Motivation</h2>
 <p><strong>GNNs in one paragraph.</strong> A graph neural network (GNN) learns a vector, an <em>embedding</em>,
 for every node. In each layer, every node collects the embeddings of its neighbours (the
@@ -41,7 +37,8 @@ names two problems with it:</p>
 Nothing in PyG does this at training time. PyG's explainers learn feature and edge masks
 only after training, for one prediction at a time.</p>
 <h2>2. The structural optimizer</h2>
-<p>The GraphSAGE baseline has three steps: encode each row's columns into a vector, run
+<p>The <em>GraphSAGE baseline</em>, RelBench's standard GNN, which learns nothing about the graph,
+has three steps: encode each row's columns into a vector, run
 message passing over the database graph, and predict with an MLP. The structural
 optimizer keeps all three and inserts its additions between them. For one node <em>v</em> (one
 row) of table <em>T</em>, in order:</p>
@@ -83,7 +80,7 @@ KL divergence, which pulls every <em>z_v</em> toward pure noise, <em>N(0, 1)</em
 <pre><code>loss = task loss + λ · E[number of open switches] + β · KL
 KL = Σ_tables mean_rows Σ_channels KL(N(μ, σ²) ‖ N(0, 1))
 </code></pre>
-<p><img alt="Figure 1" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/figures/fig1_method.png" />
+<p><img alt="Figure 1" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/figures/fig1_method.png" />
 <em>Figure 1. Around one driver in rel-f1, before and after the four additions (illustration;
 which tables and columns switch off is learned per task).</em></p>
 <p>Course connections:</p>
@@ -99,7 +96,7 @@ which tables and columns switch off is learned per task).</em></p>
 </ul>
 <h2>3. Implementation in PyG</h2>
 <p>Each addition is its own module in <code>torch_geometric.contrib</code>, so it can be used alone:</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table2.png" alt="Table 2"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table1.png" alt="Table 1"></figure>
 <p>Usage on RelBench (from <code>examples/contrib/structural_optimizer_relbench.py</code>):</p>
 <pre><code class="language-python">from torch_geometric.contrib.nn.models import (
     KNNEdges, StructuralOptimizer, TwoHopEdges)
@@ -192,12 +189,16 @@ neighbours carries no gradient; the edges' own switch decides whether they are u
 also tested with <code>GATConv</code> and <code>GraphConv</code> as the convolution, and on a GPU (NVIDIA L4:
 94 passed, with the device test on <code>cuda:0</code>).</p>
 <h2>4. Results</h2>
-<p>Test ROC-AUC on the full-history test (Section 7), mean ± std over 3 seeds unless marked.
-For rel-f1 we used the settings saved in the authors' released models (1 GNN layer, hidden
+<p><em>Note:</em> all numbers use the paper's <em>full-history test</em>, where a prediction at time <em>t</em> may
+use every earlier row. RelBench's standard <em>cutoff test</em> uses only rows from before the
+test period. Section 7 explains the difference.</p>
+<p>Test ROC-AUC, mean ± std over 3 seeds unless marked. The <em>released models</em> are the trained
+models the authors published with their code. For rel-f1 we used the settings saved in
+the authors' released models (1 GNN layer, hidden
 size 64, 16 neighbours, learning rate 3e-3); rel-trial has no released model, so we used
 2 layers and the paper's penalties. We ran rel-f1 twice: on a CPU during development, and
 again on a GPU (NVIDIA L4) with the final code of the PR.</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table3.png" alt="Table 3"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table2.png" alt="Table 2"></figure>
 <ul>
 <li><strong>The baseline reproduces</strong> between the two runs (within 0.2), and on rel-f1 both models
   reach the released models' scores.</li>
@@ -220,7 +221,7 @@ of the kind a paper's text cannot cover in full, decided whether the method lear
 time to the baseline (rel-f1, released settings, 3 seeds each). As a control, we added
 standard dropout to the embeddings with p = 0.08, which matches the random scaling of the
 channel switches at the start of training (a relative spread of 0.30).</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table4.png" alt="Table 4"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table3.png" alt="Table 3"></figure>
 <p><strong>It is not generic regularization.</strong> Matched dropout gives nothing on driver-top3 and an
 inconsistent +0.6 on driver-dnf.</p>
 <p><strong>On driver-top3, pruning helps when it happens.</strong> Over the six runs (CPU and GPU), the
@@ -239,7 +240,7 @@ little the switches move:</p>
 <li>Pruning therefore comes from the test-time cut-off search: a cut-off such as 0.86 falls
   in the small gap the penalty opened and closes the switches below it (Figure 2).</li>
 </ul>
-<p><img alt="Figure 2" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/figures/fig2_switches.png" />
+<p><img alt="Figure 2" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/figures/fig2_switches.png" />
 <em>Figure 2. Every switch over one training run on driver-top3 (300 steps). The grey lines
 are the six test-time cut-offs the search tries; the switches never leave a narrow band.</em></p>
 <p><strong>On driver-dnf, the gain comes from the bottleneck:</strong> +2.0, with every seed between 81.9
@@ -249,7 +250,7 @@ Compressing every embedding toward a simple prior removes detail the target cann
 support. We measured what the trained bottleneck keeps, per table, on the validation rows
 (medians; <code>experiments/benchmarks/bottleneck_stats.py</code>), for our model and for the
 authors' released one:</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table5.png" alt="Table 5"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table4.png" alt="Table 4"></figure>
 <p>During training each channel is mostly noise (σ ≈ 2, against |μ| ≈ 0.1–0.3); at test
 time z = μ and the noise is off. Like dropout, this stops the model memorizing a noisy
 target. Both models keep the most of <em>results</em>, which holds past finishing statuses, and
@@ -270,10 +271,10 @@ its own; what they share is noise during training, which a strong signal (rel-f1
 survives and a weak one (rel-trial) does not.</p>
 <p>Our first version, written from the paper's text, differed from the authors' public code
 in five details. Aligning them is what made the method learn:</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table6.png" alt="Table 6"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table5.png" alt="Table 5"></figure>
 <p>After the fixes, with the bottleneck off for this task (as in 5 of the authors' 9 released
 models):</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table7.png" alt="Table 7"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table6.png" alt="Table 6"></figure>
 <p>The method now trains normally and is level with the baseline. Per-channel switches act
 like a learned dropout on the embedding, while per-column switches rescale the encoder's
 inputs every batch and train worse; per-channel is our default, at the cost of no longer
@@ -295,7 +296,7 @@ cutoff test differs:</p>
   with the other: the released driver-top3 model scores 90.33 on the full-history test and
   83.98 under the cutoff.</li>
 </ul>
-<p><img alt="Figure 3" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/figures/fig3_test_setups.png" />
+<p><img alt="Figure 3" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/figures/fig3_test_setups.png" />
 <em>Figure 3. Three of one driver's 30 monthly test predictions, and the rows each may read
 under the two test setups.</em></p>
 <h2>8. Takeaways</h2>
