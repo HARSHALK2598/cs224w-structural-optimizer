@@ -1,7 +1,5 @@
 # Learning the Graph for Relational Deep Learning, in PyG
 
-<!-- Draft of the CS224W blog post (Medium). -->
-
 *Harshal Kulkarni, CS224W project. Code:
 [PyG `contrib` PR](https://github.com/HARSHALK2598/pytorch_geometric/tree/contrib/structural-optimizer),
 [experiments](https://github.com/HARSHALK2598/cs224w-structural-optimizer).*
@@ -21,10 +19,12 @@ how the paper's code evaluates. Section 7 explains why this matters.
 
 ## 1. Motivation
 
-Relational deep learning (lectures 13–16) trains GNNs directly on databases. Every row
+Relational deep learning (Fey et al., 2024) trains GNNs directly on databases. Every row
 becomes a node and every foreign-key link becomes an edge. In rel-f1, for example, a
 driver connects to their race results, standings and qualifying rows, and each result
-connects to its race and constructor.
+connects to its race and constructor. Each prediction has a time: to predict a driver's
+next month, the model samples a subgraph around that driver using only rows from before
+the prediction date, then runs message passing on it.
 
 This graph comes from the schema, not from the task. The paper (Cheng & Luo, ICML 2026)
 names two problems with it:
@@ -159,8 +159,8 @@ size 64, 16 neighbours, learning rate 3e-3); rel-trial has no released model, so
 | rel-f1 driver-dnf: retirement next month | **81.44 ± 0.30** | 80.10 ± 0.41 | 80.41 | 78.21 |
 | rel-trial study-outcome: trial success (1 seed) | 68.15 | 68.29 | – | 72.35 |
 
-- **Our implementation matches and slightly beats the released models** on both rel-f1
-  tasks, and is above the paper's numbers there.
+- **Our implementation reproduces the released models** on both rel-f1 tasks, scoring
+  slightly higher, and above the numbers reported in the paper.
 - **It also prunes like the released model.** On driver-top3, both keep only the results,
   standings and qualifying tables and none of the added edges.
 - **On rel-trial, it is level with the baseline** and about 4 points below the paper, with
@@ -168,10 +168,11 @@ size 64, 16 neighbours, learning rate 3e-3); rel-trial has no released model, so
 - **The gains over the baseline are modest** (+1.0 and +1.3), and with 3 seeds only the
   driver-dnf gain is clearly beyond seed-to-seed variation.
 
-Getting here took two lessons. First, the training settings matter more than any
+Getting here taught two lessons. First, the training settings matter more than any
 addition: one GNN layer instead of two moved our driver-top3 baseline from 82.5 to 87.9,
-because a driver's recent results are one hop away. Second, five implementation details
-the paper leaves open decided whether the method learned at all (Section 6). All earlier
+because a driver's recent results are one hop away. Second, small implementation details,
+of the kind a paper's text cannot cover in full, decided whether the method learned at all
+(Section 6). All earlier
 runs, before these fixes, are listed in `experiments/results/README.md`.
 
 ## 5. Where each addition helps, and why
@@ -246,13 +247,14 @@ users who share events or friends.
 
 ## 6. rel-trial: what it took to make the method learn
 
-With the settings from driver-top3, the structural optimizer first failed on rel-trial:
+With the settings from driver-top3, the structural optimizer at first did not learn on rel-trial:
 59.1 on test against the baseline's 66.6, with training loss stuck near 0.65. Turning on
 one addition at a time showed no single broken part: the bottleneck, the switches and the
 added edges each slowed training on their own. What they share is noise during training,
 which a strong signal (rel-f1) survives and a weak one (rel-trial) does not.
 
-Comparing with the authors' code found five differences, none fixed by the paper's text:
+Our first version, written from the paper's text, differed from the authors' public code
+in five details. Aligning them is what made the method learn:
 
 | | Authors' code | Our first version | Now |
 |---|---|---|---|
@@ -291,9 +293,11 @@ cutoff test differs:
   under the RelBench cutoff test, only rows before 2010 (Figure 3).
 - No prediction sees its own answer: we checked that no sampled row and no added edge comes
   from after a prediction's own date.
-- But later predictions see earlier test periods' results, and recent form is exactly the
-  signal that matters. The full-history test is an easier task, and its scores are not
-  comparable with RelBench numbers: the released driver-top3 model scores 90.33 on it, but
+- Later predictions do see earlier test periods' results, and recent form is exactly the
+  signal that matters. The two setups answer different questions: the full-history test
+  asks how well a model does when it is kept up to date with all past data, the RelBench
+  cutoff test how well it does when frozen at one date. Scores from one are not comparable
+  with the other: the released driver-top3 model scores 90.33 on the full-history test and
   83.98 under the cutoff.
 
 ![Figure 3](figures/fig3_test_setups.png)
@@ -302,10 +306,10 @@ under the two test setups.*
 
 ## 8. Takeaways
 
-1. With the authors' settings, our PyG implementation matches and slightly beats the
-   released models on both rel-f1 tasks, and prunes driver-top3 the same way.
-2. Details the paper leaves open matter: on rel-trial, five of them decided whether the
-   method learned at all.
+1. With the authors' settings, our PyG implementation reproduces the released models on
+   both rel-f1 tasks, and prunes driver-top3 the same way.
+2. Implementation details matter: on rel-trial, five of them decided whether the method
+   learned at all.
 3. Each part helps on a different kind of task: the switches when the signal sits in a few
    tables, the bottleneck when the target is noisy and spread out. Neither is generic
    regularization.
