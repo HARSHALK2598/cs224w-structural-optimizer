@@ -29,6 +29,6 @@ Follow the run, then delete the VM:
 
 ```bash
 gcloud compute instances get-serial-port-output cuda-test --zone=us-central1-a \
-  | grep -E "CUDA_TEST|passed|failed|exit code|cuda True|PASSED|FAILED"
+  | grep -E "CUDA_TEST|passed|failed|exit code|cuda True|smoke|PASSED|FAILED|Error"
 gcloud compute instances delete cuda-test --zone=us-central1-a --quiet
 ```

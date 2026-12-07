@@ -16,7 +16,7 @@ if [ "$WHEEL" != cpu ]; then
   nvidia-smi
 fi
 command -v git >/dev/null || (apt-get update -q && apt-get install -yq git)
-curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
 
 git clone -q --depth 1 https://github.com/HARSHALK2598/cs224w-structural-optimizer project
 git clone -q --depth 1 -b contrib/structural-optimizer \
