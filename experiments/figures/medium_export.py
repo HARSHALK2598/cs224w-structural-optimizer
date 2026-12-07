@@ -77,7 +77,10 @@ def main() -> None:
         <title>Blog for Medium</title>
         <style>body { max-width: 720px; margin: 40px auto; padding: 0 16px;
         font: 18px/1.6 Georgia, serif; } img { max-width: 100%; }
-        pre { background: #f4f4f4; padding: 12px; overflow-x: auto; }</style>
+        code { font: inherit; color: #b0306a; }
+        pre { font: inherit; background: #f6f7f9; padding: 12px 16px;
+              white-space: pre-wrap; }
+        pre code { color: #1f4e8c; }</style>
         """) + html)
     print(f'{len(tables)} tables -> {OUT}')
 

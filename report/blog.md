@@ -37,6 +37,7 @@ the prediction date, then runs message passing on it.
 
 This graph comes from the schema, not from the task. The paper (Cheng & Luo, ICML 2026)
 names two problems with it:
+
 - **Information overload.** Many tables and columns are irrelevant to a given prediction,
   yet message passing averages them in.
 - **Semantic fragmentation.** Rows that should inform each other can be many hops apart, or
@@ -53,15 +54,16 @@ message passing over the database graph, and predict with an MLP. The structural
 optimizer keeps all three and inserts its additions between them. For one node *v* (one
 row) of table *T*, in order:
 
-```
-1. Encode the row      h_v = Encoder_T(columns of v) + time encoding          ∈ ℝ^d
-2. Channel switches    h_v ← g_T ⊙ h_v      g_T ∈ [0,1]^d, one per channel    (learned dropout)
-3. Table switch        h_v ← s_T · h_v      s_T ∈ [0,1], one per table        (drop a whole table)
-4. Bottleneck          z_v = μ_T(h_v) + σ_T(h_v) ⊙ ε,   ε ~ N(0, I)          (compress; z_v = μ_T(h_v) at test)
-5. Message passing     over the database's own edges, plus added edges;
-                       each added edge type has its own on/off switch
-6. Prediction head     ŷ_v = MLP(final embedding of v)
-```
+1. **Encode the row:** h_v = Encoder_T(columns of v) + time encoding, a vector of size *d*.
+2. **Channel switches:** h_v ← g_T ⊙ h_v, one switch per channel, g_T ∈ [0, 1]^d (a learned
+   dropout).
+3. **Table switch:** h_v ← s_T · h_v, one switch s_T ∈ [0, 1] per table (drops a whole
+   table).
+4. **Bottleneck:** z_v = μ_T(h_v) + σ_T(h_v) ⊙ ε with ε ~ N(0, I) (compresses h_v; at test
+   time, z_v = μ_T(h_v)).
+5. **Message passing** over the database's own edges plus the added edges; each added edge
+   type has its own on/off switch.
+6. **Prediction:** ŷ_v = MLP(final embedding of v).
 
 - **Channel switches (2)** scale each channel of the row's embedding. During training they
   act as a learned dropout; at test time, a channel whose switch ends below the cut-off is
@@ -86,8 +88,8 @@ keeps the one that scores best on validation.
 KL divergence, which pulls every *z_v* toward pure noise, *N(0, 1)*:
 
 ```
-loss = task loss + λ · (expected number of open switches) + β · KL
-KL   = Σ_tables  mean_over_rows  Σ_channels  KL( N(μ, σ²) ‖ N(0, 1) )
+loss = task loss + λ · E[number of open switches] + β · KL
+KL = Σ_tables mean_rows Σ_channels KL(N(μ, σ²) ‖ N(0, 1))
 ```
 
 ![Figure 1](figures/fig1_method.png)
@@ -95,6 +97,7 @@ KL   = Σ_tables  mean_over_rows  Σ_channels  KL( N(μ, σ²) ‖ N(0, 1) )
 which tables and columns switch off is learned per task).*
 
 Course connections:
+
 - Two-hop shortcuts are close to RelGNN's *atomic routes* (Chen et al., 2025): paths that let
   a source and a destination interact in a single hop.
 - The rule that a prediction sees only earlier rows is the one the Relational Transformer
@@ -120,26 +123,29 @@ Each addition is its own module in `torch_geometric.contrib`, so it can be used 
 Usage on RelBench (from `examples/contrib/structural_optimizer_relbench.py`):
 
 ```python
-from torch_geometric.contrib.nn.models import (KNNEdges, StructuralOptimizer,
-                                               TwoHopEdges)
+from torch_geometric.contrib.nn.models import (
+    KNNEdges, StructuralOptimizer, TwoHopEdges)
 from torch_geometric.contrib.transforms import TemporalContinuity
 from torch_geometric.contrib.utils import from_relbench
 
 # The database graph, plus temporal edges (prefixed 'next_'):
 data = TemporalContinuity()(from_relbench(dataset.get_db()))
-schema = [et for et in data.edge_types if not et[1].startswith('next_')]
-temporal = [et for et in data.edge_types if et[1].startswith('next_')]
+types = data.edge_types
+schema = [et for et in types if not et[1].startswith('next_')]
+temporal = [et for et in types if et[1].startswith('next_')]
 
 model = StructuralOptimizer(
     data.node_types, schema, channels=64, out_channels=1,
     gated_tables=[nt for nt in data.node_types if nt != 'drivers'],
-    templates=[KNNEdges('drivers', k=5), *TwoHopEdges.instances(schema)],
+    templates=[KNNEdges('drivers', k=5),
+               *TwoHopEdges.instances(schema)],
     injected_edge_types=temporal, template_gates=True, vib=True,
     lambda_table=1e-3, lambda_template=1e-3, beta_vib=1e-3)
 
 # In the training loop, on a NeighborLoader batch:
-pred = model(x_dict, batch.edge_index_dict, 'drivers', batch.batch_dict,
-             batch['drivers'].seed_time, num_targets)
+pred = model(x_dict, batch.edge_index_dict, 'drivers',
+             batch.batch_dict, batch['drivers'].seed_time,
+             num_targets)
 loss = task_loss(pred, y) + model.structural_loss()
 ```
 
@@ -156,11 +162,13 @@ def forward(self):
     if not self.training:  # Test time: a hard 0/1 switch.
         return (self.logit.sigmoid() > self.threshold).float()
     eps = torch.finfo(self.logit.dtype).eps
-    u = torch.rand(self.num_gates).clamp(eps, 1. - eps)  # Uniform noise.
-    s = ((u.log() - (-u).log1p() + self.logit) / self.temperature).sigmoid()
+    u = torch.rand(self.num_gates).clamp(eps, 1. - eps)  # Noise.
+    s = (u.log() - (-u).log1p() + self.logit) / self.temperature
+    s = s.sigmoid()
     return (s * (self.zeta - self.gamma) + self.gamma).clamp(0., 1.)
 
-def l0_penalty(self):  # Expected number of open switches; differentiable.
+# The expected number of open switches (differentiable):
+def l0_penalty(self):
     shift = self.temperature * math.log(-self.gamma / self.zeta)
     return (self.logit - shift).sigmoid().sum()
 ```
@@ -173,10 +181,12 @@ so every row begins with the same small noise σ = e⁻¹ ≈ 0.37, as in the au
 
 ```python
 mu = self.mu[node_type](x)
-logvar = self.logvar[node_type](x).clamp(-10.0, 10.0)  # exp() cannot overflow.
-if self.training:
-    out[node_type] = mu + (0.5 * logvar).exp() * torch.randn_like(mu)
-else:
+# Clamped so that exp() cannot overflow:
+logvar = self.logvar[node_type](x).clamp(-10.0, 10.0)
+if self.training:  # z = mu + sigma * eps
+    std = (0.5 * logvar).exp()
+    out[node_type] = mu + std * torch.randn_like(mu)
+else:  # Test time: z = mu
     out[node_type] = mu
 term = 0.5 * (mu.pow(2) + logvar.exp() - logvar - 1).sum(-1)
 kl = kl + term.mean()
@@ -188,12 +198,14 @@ nodes. Before the top-*k*, every candidate that would break the rules is masked 
 node itself, any node from a later time, and any node from another prediction's subgraph:
 
 ```python
-sim = x[start:end] @ x.t()                       # Similarity to every node.
-sim[target - start, target] = float('-inf')      # No self-loops.
+sim = x[start:end] @ x.t()  # Similarity to every node.
+sim[target - start, target] = float('-inf')  # No self-loops.
+# No source newer than its target:
 newer = node_time.view(1, -1) > node_time[start:end].view(-1, 1)
-sim.masked_fill_(newer, float('-inf'))           # No source newer than its target.
+sim.masked_fill_(newer, float('-inf'))
+# Only nodes of the same sampled subgraph:
 other = group.view(1, -1) != group[start:end].view(-1, 1)
-sim.masked_fill_(other, float('-inf'))           # Same sampled subgraph only.
+sim.masked_fill_(other, float('-inf'))
 value, index = sim.topk(k, dim=1)
 ```
 
@@ -202,6 +214,7 @@ it was sampled for), and `node_time` is that seed's prediction time. The choice 
 neighbours carries no gradient; the edges' own switch decides whether they are used.
 
 Design choices:
+
 - **Added edges respect time.** They are built per batch, inside each prediction's own
   sampled subgraph, so they only connect rows from before that prediction's date.
 - **Closed means skipped.** A switched-off edge type is not computed at all, so pruning

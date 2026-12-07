@@ -2,13 +2,16 @@
 <title>Blog for Medium</title>
 <style>body { max-width: 720px; margin: 40px auto; padding: 0 16px;
 font: 18px/1.6 Georgia, serif; } img { max-width: 100%; }
-pre { background: #f4f4f4; padding: 12px; overflow-x: auto; }</style>
+code { font: inherit; color: #b0306a; }
+pre { font: inherit; background: #f6f7f9; padding: 12px 16px;
+      white-space: pre-wrap; }
+pre code { color: #1f4e8c; }</style>
 <h1>Learning the Graph for Relational Deep Learning, in PyG</h1>
 <p><em>Harshal Kulkarni, CS224W project. Code:
 <a href="https://github.com/pyg-team/pytorch_geometric/pull/10950">PyG pull request #10950</a>,
 <a href="https://github.com/HARSHALK2598/cs224w-structural-optimizer">experiments</a>.</em></p>
 <h2>Names used in this post</h2>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table1.png" alt="Table 1"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table1.png" alt="Table 1"></figure>
 <p><strong>Main assumption.</strong> All numbers use the full-history test unless marked, because that is
 how the paper's code evaluates. Section 7 explains why this matters.</p>
 <h2>1. Motivation</h2>
@@ -27,11 +30,13 @@ connects to its race and constructor. Each prediction has a time: to predict a d
 next month, the model samples a subgraph around that driver using only rows from before
 the prediction date, then runs message passing on it.</p>
 <p>This graph comes from the schema, not from the task. The paper (Cheng &amp; Luo, ICML 2026)
-names two problems with it:
-- <strong>Information overload.</strong> Many tables and columns are irrelevant to a given prediction,
-  yet message passing averages them in.
-- <strong>Semantic fragmentation.</strong> Rows that should inform each other can be many hops apart, or
-  not linked at all. Two drivers with similar form, for example, share no edge.</p>
+names two problems with it:</p>
+<ul>
+<li><strong>Information overload.</strong> Many tables and columns are irrelevant to a given prediction,
+  yet message passing averages them in.</li>
+<li><strong>Semantic fragmentation.</strong> Rows that should inform each other can be many hops apart, or
+  not linked at all. Two drivers with similar form, for example, share no edge.</li>
+</ul>
 <p>Its answer is to learn the graph for each task, end to end, without changing the GNN.
 Nothing in PyG does this at training time. PyG's explainers learn feature and edge masks
 only after training, for one prediction at a time.</p>
@@ -40,19 +45,25 @@ only after training, for one prediction at a time.</p>
 message passing over the database graph, and predict with an MLP. The structural
 optimizer keeps all three and inserts its additions between them. For one node <em>v</em> (one
 row) of table <em>T</em>, in order:</p>
-<pre><code>1. Encode the row      h_v = Encoder_T(columns of v) + time encoding          ∈ ℝ^d
-2. Channel switches    h_v ← g_T ⊙ h_v      g_T ∈ [0,1]^d, one per channel    (learned dropout)
-3. Table switch        h_v ← s_T · h_v      s_T ∈ [0,1], one per table        (drop a whole table)
-4. Bottleneck          z_v = μ_T(h_v) + σ_T(h_v) ⊙ ε,   ε ~ N(0, I)          (compress; z_v = μ_T(h_v) at test)
-5. Message passing     over the database's own edges, plus added edges;
-                       each added edge type has its own on/off switch
-6. Prediction head     ŷ_v = MLP(final embedding of v)
-</code></pre>
-<ul>
-<li><strong>Channel switches (2)</strong> scale each channel of the row's embedding. During training they
+<ol>
+<li><strong>Encode the row:</strong> h_v = Encoder_T(columns of v) + time encoding, a vector of size <em>d</em>.</li>
+<li><strong>Channel switches:</strong> h_v ← g_T ⊙ h_v, one switch per channel, g_T ∈ [0, 1]^d (a learned
+   dropout).</li>
+<li><strong>Table switch:</strong> h_v ← s_T · h_v, one switch s_T ∈ [0, 1] per table (drops a whole
+   table).</li>
+<li><strong>Bottleneck:</strong> z_v = μ_T(h_v) + σ_T(h_v) ⊙ ε with ε ~ N(0, I) (compresses h_v; at test
+   time, z_v = μ_T(h_v)).</li>
+<li><strong>Message passing</strong> over the database's own edges plus the added edges; each added edge
+   type has its own on/off switch.</li>
+<li>
+<p><strong>Prediction:</strong> ŷ_v = MLP(final embedding of v).</p>
+</li>
+<li>
+<p><strong>Channel switches (2)</strong> scale each channel of the row's embedding. During training they
   act as a learned dropout; at test time, a channel whose switch ends below the cut-off is
   removed. The paper calls them column-level switches; its code, and our default, put them
-  on embedding channels (Section 6).</li>
+  on embedding channels (Section 6).</p>
+</li>
 <li><strong>Table switches (3)</strong> keep or drop every row of a table at once.</li>
 <li><strong>The bottleneck (4)</strong>, a variational information bottleneck, acts on each embedding after
   the switches. It turns h_v into a noisy, compressed z_v, which is what the GNN passes on,
@@ -62,52 +73,57 @@ row) of table <em>T</em>, in order:</p>
 <li><em>two-hop shortcut</em>: A → B → C becomes a direct A → C edge;</li>
 <li><em>KNN</em>: each driver links to its <em>n</em> most similar drivers;</li>
 <li><em>behavioural</em>: drivers link when their linked rows look alike.</li>
-</ul>
+</ol>
 <p><strong>How the switches work.</strong> Each switch is a Hard-Concrete gate (Louizos et al.): a learned
 logit, sampled during training so it stays differentiable. At test time a switch is open
 if <em>sigmoid(logit) &gt; threshold</em>. The paper's code tries six thresholds from 0.5 to 0.9 and
 keeps the one that scores best on validation.</p>
 <p><strong>The loss</strong> adds a penalty on the expected number of open switches, and the bottleneck's
 KL divergence, which pulls every <em>z_v</em> toward pure noise, <em>N(0, 1)</em>:</p>
-<pre><code>loss = task loss + λ · (expected number of open switches) + β · KL
-KL   = Σ_tables  mean_over_rows  Σ_channels  KL( N(μ, σ²) ‖ N(0, 1) )
+<pre><code>loss = task loss + λ · E[number of open switches] + β · KL
+KL = Σ_tables mean_rows Σ_channels KL(N(μ, σ²) ‖ N(0, 1))
 </code></pre>
-<p><img alt="Figure 1" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/figures/fig1_method.png" />
+<p><img alt="Figure 1" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/figures/fig1_method.png" />
 <em>Figure 1. Around one driver in rel-f1, before and after the four additions (illustration;
 which tables and columns switch off is learned per task).</em></p>
-<p>Course connections:
-- Two-hop shortcuts are close to RelGNN's <em>atomic routes</em> (Chen et al., 2025): paths that let
-  a source and a destination interact in a single hop.
-- The rule that a prediction sees only earlier rows is the one the Relational Transformer
+<p>Course connections:</p>
+<ul>
+<li>Two-hop shortcuts are close to RelGNN's <em>atomic routes</em> (Chen et al., 2025): paths that let
+  a source and a destination interact in a single hop.</li>
+<li>The rule that a prediction sees only earlier rows is the one the Relational Transformer
   (Ranjan et al., 2026) uses: "modeling is conditioned only on rows that were created prior
-  to the target row".
-- A separate convolution per relation type follows R-GCN (Schlichtkrull et al., 2018); the
+  to the target row".</li>
+<li>A separate convolution per relation type follows R-GCN (Schlichtkrull et al., 2018); the
   edge-type switches add a learned on/off per relation. InGram (Lee et al., 2023) also
-  learns how relation types relate, as weighted affinities in a graph of relations.</p>
+  learns how relation types relate, as weighted affinities in a graph of relations.</li>
+</ul>
 <h2>3. Implementation in PyG</h2>
 <p>Each addition is its own module in <code>torch_geometric.contrib</code>, so it can be used alone:</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table2.png" alt="Table 2"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table2.png" alt="Table 2"></figure>
 <p>Usage on RelBench (from <code>examples/contrib/structural_optimizer_relbench.py</code>):</p>
-<pre><code class="language-python">from torch_geometric.contrib.nn.models import (KNNEdges, StructuralOptimizer,
-                                               TwoHopEdges)
+<pre><code class="language-python">from torch_geometric.contrib.nn.models import (
+    KNNEdges, StructuralOptimizer, TwoHopEdges)
 from torch_geometric.contrib.transforms import TemporalContinuity
 from torch_geometric.contrib.utils import from_relbench
 
 # The database graph, plus temporal edges (prefixed 'next_'):
 data = TemporalContinuity()(from_relbench(dataset.get_db()))
-schema = [et for et in data.edge_types if not et[1].startswith('next_')]
-temporal = [et for et in data.edge_types if et[1].startswith('next_')]
+types = data.edge_types
+schema = [et for et in types if not et[1].startswith('next_')]
+temporal = [et for et in types if et[1].startswith('next_')]
 
 model = StructuralOptimizer(
     data.node_types, schema, channels=64, out_channels=1,
     gated_tables=[nt for nt in data.node_types if nt != 'drivers'],
-    templates=[KNNEdges('drivers', k=5), *TwoHopEdges.instances(schema)],
+    templates=[KNNEdges('drivers', k=5),
+               *TwoHopEdges.instances(schema)],
     injected_edge_types=temporal, template_gates=True, vib=True,
     lambda_table=1e-3, lambda_template=1e-3, beta_vib=1e-3)
 
 # In the training loop, on a NeighborLoader batch:
-pred = model(x_dict, batch.edge_index_dict, 'drivers', batch.batch_dict,
-             batch['drivers'].seed_time, num_targets)
+pred = model(x_dict, batch.edge_index_dict, 'drivers',
+             batch.batch_dict, batch['drivers'].seed_time,
+             num_targets)
 loss = task_loss(pred, y) + model.structural_loss()
 </code></pre>
 <p>Three pieces of the code show how the additions work (abridged from the PR).</p>
@@ -120,11 +136,13 @@ trick). At test time the switch is a plain threshold:</p>
     if not self.training:  # Test time: a hard 0/1 switch.
         return (self.logit.sigmoid() &gt; self.threshold).float()
     eps = torch.finfo(self.logit.dtype).eps
-    u = torch.rand(self.num_gates).clamp(eps, 1. - eps)  # Uniform noise.
-    s = ((u.log() - (-u).log1p() + self.logit) / self.temperature).sigmoid()
+    u = torch.rand(self.num_gates).clamp(eps, 1. - eps)  # Noise.
+    s = (u.log() - (-u).log1p() + self.logit) / self.temperature
+    s = s.sigmoid()
     return (s * (self.zeta - self.gamma) + self.gamma).clamp(0., 1.)
 
-def l0_penalty(self):  # Expected number of open switches; differentiable.
+# The expected number of open switches (differentiable):
+def l0_penalty(self):
     shift = self.temperature * math.log(-self.gamma / self.zeta)
     return (self.logit - shift).sigmoid().sum()
 </code></pre>
@@ -134,10 +152,12 @@ samples z = μ + σ·ε; testing uses z = μ. The KL term to N(0, 1) is summed o
 averaged over a table's rows. The log-variance map starts with zero weights and bias −2,
 so every row begins with the same small noise σ = e⁻¹ ≈ 0.37, as in the authors' code:</p>
 <pre><code class="language-python">mu = self.mu[node_type](x)
-logvar = self.logvar[node_type](x).clamp(-10.0, 10.0)  # exp() cannot overflow.
-if self.training:
-    out[node_type] = mu + (0.5 * logvar).exp() * torch.randn_like(mu)
-else:
+# Clamped so that exp() cannot overflow:
+logvar = self.logvar[node_type](x).clamp(-10.0, 10.0)
+if self.training:  # z = mu + sigma * eps
+    std = (0.5 * logvar).exp()
+    out[node_type] = mu + std * torch.randn_like(mu)
+else:  # Test time: z = mu
     out[node_type] = mu
 term = 0.5 * (mu.pow(2) + logvar.exp() - logvar - 1).sum(-1)
 kl = kl + term.mean()
@@ -146,24 +166,28 @@ kl = kl + term.mean()
 nodes by cosine similarity, computed in chunks so memory stays at chunk size × number of
 nodes. Before the top-<em>k</em>, every candidate that would break the rules is masked out: the
 node itself, any node from a later time, and any node from another prediction's subgraph:</p>
-<pre><code class="language-python">sim = x[start:end] @ x.t()                       # Similarity to every node.
-sim[target - start, target] = float('-inf')      # No self-loops.
+<pre><code class="language-python">sim = x[start:end] @ x.t()  # Similarity to every node.
+sim[target - start, target] = float('-inf')  # No self-loops.
+# No source newer than its target:
 newer = node_time.view(1, -1) &gt; node_time[start:end].view(-1, 1)
-sim.masked_fill_(newer, float('-inf'))           # No source newer than its target.
+sim.masked_fill_(newer, float('-inf'))
+# Only nodes of the same sampled subgraph:
 other = group.view(1, -1) != group[start:end].view(-1, 1)
-sim.masked_fill_(other, float('-inf'))           # Same sampled subgraph only.
+sim.masked_fill_(other, float('-inf'))
 value, index = sim.topk(k, dim=1)
 </code></pre>
 <p>Here <code>group</code> is the batch vector <code>NeighborLoader</code> gives every node (which seed's subgraph
 it was sampled for), and <code>node_time</code> is that seed's prediction time. The choice of
 neighbours carries no gradient; the edges' own switch decides whether they are used.</p>
-<p>Design choices:
-- <strong>Added edges respect time.</strong> They are built per batch, inside each prediction's own
-  sampled subgraph, so they only connect rows from before that prediction's date.
-- <strong>Closed means skipped.</strong> A switched-off edge type is not computed at all, so pruning
-  saves compute.
-- <strong>Off means baseline.</strong> With every flag off, <code>StructuralOptimizer</code> is exactly the
-  GraphSAGE baseline, and a test checks this.</p>
+<p>Design choices:</p>
+<ul>
+<li><strong>Added edges respect time.</strong> They are built per batch, inside each prediction's own
+  sampled subgraph, so they only connect rows from before that prediction's date.</li>
+<li><strong>Closed means skipped.</strong> A switched-off edge type is not computed at all, so pruning
+  saves compute.</li>
+<li><strong>Off means baseline.</strong> With every flag off, <code>StructuralOptimizer</code> is exactly the
+  GraphSAGE baseline, and a test checks this.</li>
+</ul>
 <p>Tests: <code>test/contrib</code> 92 passed, 11 skipped; experiment tests 61 passed. The full model is
 also tested with <code>GATConv</code> and <code>GraphConv</code> as the convolution, and on a GPU (NVIDIA L4:
 94 passed, with the device test on <code>cuda:0</code>).</p>
@@ -173,7 +197,7 @@ For rel-f1 we used the settings saved in the authors' released models (1 GNN lay
 size 64, 16 neighbours, learning rate 3e-3); rel-trial has no released model, so we used
 2 layers and the paper's penalties. We ran rel-f1 twice: on a CPU during development, and
 again on a GPU (NVIDIA L4) with the final code of the PR.</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table3.png" alt="Table 3"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table3.png" alt="Table 3"></figure>
 <ul>
 <li><strong>The baseline reproduces</strong> between the two runs (within 0.2), and on rel-f1 both models
   reach the released models' scores.</li>
@@ -196,7 +220,7 @@ of the kind a paper's text cannot cover in full, decided whether the method lear
 time to the baseline (rel-f1, released settings, 3 seeds each). As a control, we added
 standard dropout to the embeddings with p = 0.08, which matches the random scaling of the
 channel switches at the start of training (a relative spread of 0.30).</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table4.png" alt="Table 4"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table4.png" alt="Table 4"></figure>
 <p><strong>It is not generic regularization.</strong> Matched dropout gives nothing on driver-top3 and an
 inconsistent +0.6 on driver-dnf.</p>
 <p><strong>On driver-top3, pruning helps when it happens.</strong> Over the six runs (CPU and GPU), the
@@ -215,7 +239,7 @@ little the switches move:</p>
 <li>Pruning therefore comes from the test-time cut-off search: a cut-off such as 0.86 falls
   in the small gap the penalty opened and closes the switches below it (Figure 2).</li>
 </ul>
-<p><img alt="Figure 2" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/figures/fig2_switches.png" />
+<p><img alt="Figure 2" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/figures/fig2_switches.png" />
 <em>Figure 2. Every switch over one training run on driver-top3 (300 steps). The grey lines
 are the six test-time cut-offs the search tries; the switches never leave a narrow band.</em></p>
 <p><strong>On driver-dnf, the gain comes from the bottleneck:</strong> +2.0, with every seed between 81.9
@@ -225,7 +249,7 @@ Compressing every embedding toward a simple prior removes detail the target cann
 support. We measured what the trained bottleneck keeps, per table, on the validation rows
 (medians; <code>experiments/benchmarks/bottleneck_stats.py</code>), for our model and for the
 authors' released one:</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table5.png" alt="Table 5"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table5.png" alt="Table 5"></figure>
 <p>During training each channel is mostly noise (σ ≈ 2, against |μ| ≈ 0.1–0.3); at test
 time z = μ and the noise is off. Like dropout, this stops the model memorizing a noisy
 target. Both models keep the most of <em>results</em>, which holds past finishing statuses, and
@@ -246,10 +270,10 @@ its own; what they share is noise during training, which a strong signal (rel-f1
 survives and a weak one (rel-trial) does not.</p>
 <p>Our first version, written from the paper's text, differed from the authors' public code
 in five details. Aligning them is what made the method learn:</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table6.png" alt="Table 6"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table6.png" alt="Table 6"></figure>
 <p>After the fixes, with the bottleneck off for this task (as in 5 of the authors' 9 released
 models):</p>
-<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table7.png" alt="Table 7"></figure>
+<figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/medium/table7.png" alt="Table 7"></figure>
 <p>The method now trains normally and is level with the baseline. Per-channel switches act
 like a learned dropout on the embedding, while per-column switches rescale the encoder's
 inputs every batch and train worse; per-channel is our default, at the cost of no longer
@@ -271,7 +295,7 @@ cutoff test differs:</p>
   with the other: the released driver-top3 model scores 90.33 on the full-history test and
   83.98 under the cutoff.</li>
 </ul>
-<p><img alt="Figure 3" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/figures/fig3_test_setups.png" />
+<p><img alt="Figure 3" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/medium-format/report/figures/fig3_test_setups.png" />
 <em>Figure 3. Three of one driver's 30 monthly test predictions, and the rows each may read
 under the two test setups.</em></p>
 <h2>8. Takeaways</h2>
