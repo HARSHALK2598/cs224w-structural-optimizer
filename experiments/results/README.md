@@ -14,7 +14,7 @@ statistics, the switch temperature schedule and the bottleneck's noise start (bl
 |---|---|---|---|
 | `sweeps/gpu_driver-top3` | final PR code on an NVIDIA L4, released settings, 3 seeds: baseline / full (1 of 3 seeds pruned) | 89.48 ± 0.29 / 89.55 ± 0.59 | 90.04 ± 0.87 / 90.03 ± 0.98 |
 | `sweeps/gpu_driver-dnf` | the same on driver-dnf | 80.53 ± 0.26 / 80.39 ± 0.33 | 80.29 ± 0.69 / 81.25 ± 0.66 |
-| `sweeps/released_rel-stack_user-engagement` | rel-stack, the released checkpoint's settings (2 layers, 128 neighbours, 256 channels, every penalty 0, bottleneck off), NVIDIA L4, seed 0: baseline / full | 90.19 / 90.07 | 90.55 / 90.43 |
+| `sweeps/released_rel-stack_user-engagement` | rel-stack, the released checkpoint's settings (2 layers, 128 neighbours, 256 channels, every penalty 0, bottleneck off), NVIDIA L4, seed 0: baseline / full (released model: 90.48) | 90.19 / 90.07 | 90.55 / 90.43 |
 | `sweeps/attribution_driver-top3` | released settings, 3 seeds: baseline / + dropout 0.08 / + channel switches / + table switches / + bottleneck / + added edges / **full** | 89.03 ± 0.26 / 89.29 ± 0.18 / 89.27 ± 0.44 / 89.33 ± 0.19 / 89.49 ± 0.12 / 89.28 ± 0.31 / 89.27 ± 0.27 | 90.02 ± 0.72 / 90.03 ± 0.63 / 90.43 ± 0.14 / 89.39 ± 0.81 / 89.95 ± 0.69 / 90.12 ± 0.37 / **90.99 ± 0.44** |
 | `sweeps/attribution_driver-dnf` | the same on driver-dnf | 80.55 ± 0.08 / 80.39 ± 0.24 / 80.40 ± 0.23 / 80.34 ± 0.47 / 80.83 ± 0.14 / 80.30 ± 0.29 / 80.73 ± 0.06 | 80.10 ± 0.41 / 80.65 ± 0.86 / 80.68 ± 1.63 / 81.05 ± 0.96 / **82.08 ± 0.20** / 80.44 ± 0.86 / 81.44 ± 0.30 |
 | `sweeps/released_driver-top3` | released settings, seed 0: baseline / full (prunes to 3 tables, 0 added edges) | 88.79 / 89.18 | 89.44 / 91.35 |
@@ -25,7 +25,7 @@ statistics, the switch temperature schedule and the bottleneck's noise start (bl
 | `switch_history` | every switch's value per epoch, one tuned run (blog Figure 3) | – | – |
 | `authors_weights` | the authors' released models, scored on RelBench's test labels | – | driver-top3 90.33, driver-dnf 80.41 |
 
-Released models for comparison: driver-top3 90.33, driver-dnf 80.41. Paper: driver-top3
+Released models for comparison: driver-top3 90.33, driver-dnf 80.41, rel-stack user-engagement 90.48. Paper: driver-top3
 86.82, driver-dnf 78.21, study-outcome 72.35 (its baseline: 81.48, 74.53, 69.44).
 
 ## rel-trial study-outcome before the fixes (Kaggle CPU)
@@ -76,5 +76,6 @@ start 5, gate lr 0.1, temperature 2/3.
 |---|---|---|---|
 | rel-f1 driver-top3 | 90.33 | 86.82 | CPU |
 | rel-f1 driver-dnf | 80.41 | 78.21 | CPU |
+| rel-stack user-engagement | 90.48 | 91.62 | NVIDIA L4, `experiments/gcp/authors_weights.sh` |
 
-The other 7 released models (rel-event, rel-hm, rel-stack, rel-amazon): `experiments/colab_authors_weights.ipynb`. No weights were released for rel-trial study-outcome or rel-avito user-visits / user-clicks.
+The other 6 released models (rel-event, rel-hm, rel-stack user-badge, rel-amazon): `experiments/colab_authors_weights.ipynb`. No weights were released for rel-trial study-outcome or rel-avito user-visits / user-clicks.

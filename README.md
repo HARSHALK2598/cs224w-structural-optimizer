@@ -57,7 +57,7 @@ All merged on `contrib/structural-optimizer`.
 | rel-f1 driver-top3 (6 seeds) | 90.51 ± 0.86 | 90.03 ± 0.71 | 90.33 | 86.82 |
 | rel-f1 driver-dnf (6 seeds) | 81.34 ± 0.47 | 80.20 ± 0.52 | 80.41 | 78.21 |
 | rel-trial study-outcome (1 seed) | 68.15 | 68.29 | – | 72.35 |
-| rel-stack user-engagement (1 seed, released settings) | 90.43 | 90.55 | – | 91.62 |
+| rel-stack user-engagement (1 seed, released settings) | 90.43 | 90.55 | 90.48 | 91.62 |
 
 rel-f1: 3 seeds on CPU during development and 3 on an NVIDIA L4 with the final PR code, same
 settings. Details, including what each part contributes: the blog (`report/blog.md`, Section 4)
