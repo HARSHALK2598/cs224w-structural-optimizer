@@ -17,6 +17,7 @@ report/blog.md             the blog post; figures in report/figures/
 experiments/train.py       single entry point (Base, --model filter, --inject ...)
 experiments/sweep.py       resumable grid runner (YAML configs in experiments/sweeps/)
 experiments/kaggle/        runs a sweep config as a Kaggle notebook
+experiments/gcp/           GPU check on a Google Cloud VM
 experiments/benchmarks/    memory probe, bottleneck statistics, scoring the authors' models
 experiments/figures/       the blog's figures
 experiments/colab_*.ipynb  Colab notebooks; colab_dataset.ipynb runs any task
@@ -65,7 +66,7 @@ and `experiments/results/README.md`.
 PR (50)
 - [x] Correctness: Tests 1–5; `test/contrib` 92 passed, 11 skipped; flake8 and yapf clean
 - [x] Documentation: PyG docstrings (math, `Args:`, shapes, `Example:`) for every public class
-- [x] Integration: `HeteroData`, `NeighborLoader`, any convolution (GAT and GraphConv tested), CPU; CUDA test written but not yet run on a GPU; `CHANGELOG.md`
+- [x] Integration: `HeteroData`, `NeighborLoader`, any convolution (GAT and GraphConv tested), CPU and CUDA (`test/contrib` 94 passed on an NVIDIA L4, `experiments/gcp/`); `CHANGELOG.md`
 - [x] Ease of use: usage snippet; `examples/contrib/structural_optimizer_relbench.py`; every step behind a flag
 - [ ] Upstream PR to pyg-team/pytorch_geometric opened
 

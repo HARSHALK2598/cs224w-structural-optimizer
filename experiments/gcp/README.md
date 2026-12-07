@@ -32,3 +32,14 @@ gcloud compute instances get-serial-port-output cuda-test --zone=us-central1-a \
   | grep -E "CUDA_TEST|passed|failed|exit code|cuda True|smoke|PASSED|FAILED|Error"
 gcloud compute instances delete cuda-test --zone=us-central1-a --quiet
 ```
+
+## Result (2026-12-07, `g2-standard-4`, NVIDIA L4, us-central1-c)
+
+`torch 2.12.0+cu126`, CUDA available. `test/contrib`: 94 passed, 10 skipped
+(`test_structural_optimizer_device` passed on `cpu` and `cuda:0`).
+`train.py --task driver-top3 --smoke` on the GPU: exit code 0. Startup to power-off took
+2 minutes. No T4 was free in 16 zones that day; the L4 command is the T4 one with
+`--machine-type=g2-standard-4 --accelerator=type=nvidia-l4,count=1`.
+The script's output is in Cloud Logging once the VM is off:
+`gcloud logging read 'resource.type="gce_instance" AND "startup-script:"'
+--freshness=3h --format="value(jsonPayload.message)"`.
