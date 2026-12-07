@@ -15,7 +15,7 @@ meta() {
   curl -sf -H 'Metadata-Flavor: Google' \
     "http://metadata.google.internal/computeMetadata/v1/instance/attributes/$1"
 }
-SWEEPS="${SWEEPS:-$(meta sweeps)}"
+SWEEPS="${SWEEPS:-$(meta sweeps)}"; SWEEPS="${SWEEPS//,/ }"
 BRANCH="${BRANCH:-$(meta branch || echo main)}"
 
 step "start $(date -u) | branch $BRANCH | $SWEEPS"
