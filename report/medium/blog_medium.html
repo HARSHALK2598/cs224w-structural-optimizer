@@ -3,9 +3,9 @@
 <style>body { max-width: 720px; margin: 40px auto; padding: 0 16px;
 font: 18px/1.6 Georgia, serif; } img { max-width: 100%; }
 code { font: inherit; color: #b0306a; }
-pre { font: inherit; background: #f6f7f9; padding: 12px 16px;
-      white-space: pre-wrap; }
-pre code { color: #1f4e8c; }</style>
+pre { font: 15px/1.5 Menlo, Consolas, monospace; padding: 12px 16px;
+      background: #f6f7f9; white-space: pre-wrap; }
+pre code, pre span { font: inherit; }</style>
 <h1>Learning the Graph for Relational Deep Learning, in PyG</h1>
 <p><em>Harshal Kulkarni, CS224W project. Code:
 <a href="https://github.com/pyg-team/pytorch_geometric/pull/10950">PyG pull request #10950</a>,
@@ -67,9 +67,10 @@ if <em>sigmoid(logit) &gt; threshold</em>. The paper's code tries six thresholds
 keeps the one that scores best on validation.</p>
 <p><strong>The loss</strong> adds a penalty on the expected number of open switches, and the bottleneck's
 KL divergence, which pulls every <em>z</em> toward pure noise, <em>N(0, 1)</em>:</p>
-<pre><code>loss = task loss + λ · E[number of open switches] + β · KL
+<div class="codehilite" style="background: #f0f0f0"><pre style="line-height: 125%;"><span></span><code>loss = task loss + λ · E[number of open switches] + β · KL
 KL = Σ_tables mean_rows Σ_channels KL(N(μ, σ²) ‖ N(0, 1))
-</code></pre>
+</code></pre></div>
+
 <p><img alt="Figure 1" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/figures/fig1_method.png" />
 <em>Figure 1. Around one driver in rel-f1, before and after the four additions (illustration;
 which tables and columns switch off is learned per task).</em></p>
@@ -88,81 +89,85 @@ which tables and columns switch off is learned per task).</em></p>
 <p>Each addition is its own module in <code>torch_geometric.contrib</code>, so it can be used alone:</p>
 <figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table1.png" alt="Table 1"></figure>
 <p>Usage on RelBench (from <code>examples/contrib/structural_optimizer_relbench.py</code>):</p>
-<pre><code class="language-python">from torch_geometric.contrib.nn.models import (
+<div class="codehilite" style="background: #f0f0f0"><pre style="line-height: 125%;"><span></span><code><span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">torch_geometric.contrib.nn.models</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> (
     KNNEdges, StructuralOptimizer, TwoHopEdges)
-from torch_geometric.contrib.transforms import TemporalContinuity
-from torch_geometric.contrib.utils import from_relbench
+<span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">torch_geometric.contrib.transforms</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> TemporalContinuity
+<span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">torch_geometric.contrib.utils</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> from_relbench
 
-# The database graph, plus temporal edges (prefixed 'next_'):
-data = TemporalContinuity()(from_relbench(dataset.get_db()))
-types = data.edge_types
-schema = [et for et in types if not et[1].startswith('next_')]
-temporal = [et for et in types if et[1].startswith('next_')]
+<span style="color: #60A0B0; font-style: italic"># The database graph, plus temporal edges (prefixed 'next_'):</span>
+data <span style="color: #666">=</span> TemporalContinuity()(from_relbench(dataset<span style="color: #666">.</span>get_db()))
+types <span style="color: #666">=</span> data<span style="color: #666">.</span>edge_types
+schema <span style="color: #666">=</span> [et <span style="color: #007020; font-weight: bold">for</span> et <span style="color: #007020; font-weight: bold">in</span> types <span style="color: #007020; font-weight: bold">if</span> <span style="color: #007020; font-weight: bold">not</span> et[<span style="color: #40A070">1</span>]<span style="color: #666">.</span>startswith(<span style="color: #4070A0">'next_'</span>)]
+temporal <span style="color: #666">=</span> [et <span style="color: #007020; font-weight: bold">for</span> et <span style="color: #007020; font-weight: bold">in</span> types <span style="color: #007020; font-weight: bold">if</span> et[<span style="color: #40A070">1</span>]<span style="color: #666">.</span>startswith(<span style="color: #4070A0">'next_'</span>)]
 
-model = StructuralOptimizer(
-    data.node_types, schema, channels=64, out_channels=1,
-    gated_tables=[nt for nt in data.node_types if nt != 'drivers'],
-    templates=[KNNEdges('drivers', k=5),
-               *TwoHopEdges.instances(schema)],
-    injected_edge_types=temporal, template_gates=True, vib=True,
-    lambda_table=1e-3, lambda_template=1e-3, beta_vib=1e-3)
+model <span style="color: #666">=</span> StructuralOptimizer(
+    data<span style="color: #666">.</span>node_types, schema, channels<span style="color: #666">=</span><span style="color: #40A070">64</span>, out_channels<span style="color: #666">=</span><span style="color: #40A070">1</span>,
+    gated_tables<span style="color: #666">=</span>[nt <span style="color: #007020; font-weight: bold">for</span> nt <span style="color: #007020; font-weight: bold">in</span> data<span style="color: #666">.</span>node_types <span style="color: #007020; font-weight: bold">if</span> nt <span style="color: #666">!=</span> <span style="color: #4070A0">'drivers'</span>],
+    templates<span style="color: #666">=</span>[KNNEdges(<span style="color: #4070A0">'drivers'</span>, k<span style="color: #666">=</span><span style="color: #40A070">5</span>),
+               <span style="color: #666">*</span>TwoHopEdges<span style="color: #666">.</span>instances(schema)],
+    injected_edge_types<span style="color: #666">=</span>temporal, template_gates<span style="color: #666">=</span><span style="color: #007020; font-weight: bold">True</span>, vib<span style="color: #666">=</span><span style="color: #007020; font-weight: bold">True</span>,
+    lambda_table<span style="color: #666">=</span><span style="color: #40A070">1e-3</span>, lambda_template<span style="color: #666">=</span><span style="color: #40A070">1e-3</span>, beta_vib<span style="color: #666">=</span><span style="color: #40A070">1e-3</span>)
 
-# In the training loop, on a NeighborLoader batch:
-pred = model(x_dict, batch.edge_index_dict, 'drivers',
-             batch.batch_dict, batch['drivers'].seed_time,
+<span style="color: #60A0B0; font-style: italic"># In the training loop, on a NeighborLoader batch:</span>
+pred <span style="color: #666">=</span> model(x_dict, batch<span style="color: #666">.</span>edge_index_dict, <span style="color: #4070A0">'drivers'</span>,
+             batch<span style="color: #666">.</span>batch_dict, batch[<span style="color: #4070A0">'drivers'</span>]<span style="color: #666">.</span>seed_time,
              num_targets)
-loss = task_loss(pred, y) + model.structural_loss()
-</code></pre>
+loss <span style="color: #666">=</span> task_loss(pred, y) <span style="color: #666">+</span> model<span style="color: #666">.</span>structural_loss()
+</code></pre></div>
+
 <p>Three pieces of the code show how the additions work (abridged from the PR).</p>
 <p><strong>A switch that can be exactly 0 and still learn.</strong> <code>HardConcreteGate</code> samples a
 "stretched" sigmoid: noise is pushed through the logit, stretched to the interval
 (γ, ζ) = (−0.1, 1.1) and clipped to [0, 1]. Clipping makes exactly 0 and exactly 1 likely
 outcomes, while the logit still gets gradients through the noise (the reparameterization
 trick). At test time the switch is a plain threshold:</p>
-<pre><code class="language-python">def forward(self):
-    if not self.training:  # Test time: a hard 0/1 switch.
-        return (self.logit.sigmoid() &gt; self.threshold).float()
-    eps = torch.finfo(self.logit.dtype).eps
-    u = torch.rand(self.num_gates).clamp(eps, 1. - eps)  # Noise.
-    s = (u.log() - (-u).log1p() + self.logit) / self.temperature
-    s = s.sigmoid()
-    return (s * (self.zeta - self.gamma) + self.gamma).clamp(0., 1.)
+<div class="codehilite" style="background: #f0f0f0"><pre style="line-height: 125%;"><span></span><code><span style="color: #007020; font-weight: bold">def</span><span style="color: #BBB"> </span><span style="color: #06287E">forward</span>(<span style="color: #007020">self</span>):
+    <span style="color: #007020; font-weight: bold">if</span> <span style="color: #007020; font-weight: bold">not</span> <span style="color: #007020">self</span><span style="color: #666">.</span>training:  <span style="color: #60A0B0; font-style: italic"># Test time: a hard 0/1 switch.</span>
+        <span style="color: #007020; font-weight: bold">return</span> (<span style="color: #007020">self</span><span style="color: #666">.</span>logit<span style="color: #666">.</span>sigmoid() <span style="color: #666">&gt;</span> <span style="color: #007020">self</span><span style="color: #666">.</span>threshold)<span style="color: #666">.</span>float()
+    eps <span style="color: #666">=</span> torch<span style="color: #666">.</span>finfo(<span style="color: #007020">self</span><span style="color: #666">.</span>logit<span style="color: #666">.</span>dtype)<span style="color: #666">.</span>eps
+    u <span style="color: #666">=</span> torch<span style="color: #666">.</span>rand(<span style="color: #007020">self</span><span style="color: #666">.</span>num_gates)<span style="color: #666">.</span>clamp(eps, <span style="color: #40A070">1.</span> <span style="color: #666">-</span> eps)  <span style="color: #60A0B0; font-style: italic"># Noise.</span>
+    s <span style="color: #666">=</span> (u<span style="color: #666">.</span>log() <span style="color: #666">-</span> (<span style="color: #666">-</span>u)<span style="color: #666">.</span>log1p() <span style="color: #666">+</span> <span style="color: #007020">self</span><span style="color: #666">.</span>logit) <span style="color: #666">/</span> <span style="color: #007020">self</span><span style="color: #666">.</span>temperature
+    s <span style="color: #666">=</span> s<span style="color: #666">.</span>sigmoid()
+    <span style="color: #007020; font-weight: bold">return</span> (s <span style="color: #666">*</span> (<span style="color: #007020">self</span><span style="color: #666">.</span>zeta <span style="color: #666">-</span> <span style="color: #007020">self</span><span style="color: #666">.</span>gamma) <span style="color: #666">+</span> <span style="color: #007020">self</span><span style="color: #666">.</span>gamma)<span style="color: #666">.</span>clamp(<span style="color: #40A070">0.</span>, <span style="color: #40A070">1.</span>)
 
-# The expected number of open switches (differentiable):
-def l0_penalty(self):
-    shift = self.temperature * math.log(-self.gamma / self.zeta)
-    return (self.logit - shift).sigmoid().sum()
-</code></pre>
+<span style="color: #60A0B0; font-style: italic"># The expected number of open switches (differentiable):</span>
+<span style="color: #007020; font-weight: bold">def</span><span style="color: #BBB"> </span><span style="color: #06287E">l0_penalty</span>(<span style="color: #007020">self</span>):
+    shift <span style="color: #666">=</span> <span style="color: #007020">self</span><span style="color: #666">.</span>temperature <span style="color: #666">*</span> math<span style="color: #666">.</span>log(<span style="color: #666">-</span><span style="color: #007020">self</span><span style="color: #666">.</span>gamma <span style="color: #666">/</span> <span style="color: #007020">self</span><span style="color: #666">.</span>zeta)
+    <span style="color: #007020; font-weight: bold">return</span> (<span style="color: #007020">self</span><span style="color: #666">.</span>logit <span style="color: #666">-</span> shift)<span style="color: #666">.</span>sigmoid()<span style="color: #666">.</span>sum()
+</code></pre></div>
+
 <p><strong>The bottleneck: a learned mean and noise level per table.</strong> <code>VariationalBottleneck</code> has
 two linear maps per table, one for the mean μ and one for the log-variance. Training
 samples z = μ + σ·ε; testing uses z = μ. The KL term to N(0, 1) is summed over channels and
 averaged over a table's rows. The log-variance map starts with zero weights and bias −2,
 so every row begins with the same small noise σ = e⁻¹ ≈ 0.37, as in the authors' code:</p>
-<pre><code class="language-python">mu = self.mu[node_type](x)
-# Clamped so that exp() cannot overflow:
-logvar = self.logvar[node_type](x).clamp(-10.0, 10.0)
-if self.training:  # z = mu + sigma * eps
-    std = (0.5 * logvar).exp()
-    out[node_type] = mu + std * torch.randn_like(mu)
-else:  # Test time: z = mu
-    out[node_type] = mu
-term = 0.5 * (mu.pow(2) + logvar.exp() - logvar - 1).sum(-1)
-kl = kl + term.mean()
-</code></pre>
+<div class="codehilite" style="background: #f0f0f0"><pre style="line-height: 125%;"><span></span><code>mu <span style="color: #666">=</span> <span style="color: #007020">self</span><span style="color: #666">.</span>mu[node_type](x)
+<span style="color: #60A0B0; font-style: italic"># Clamped so that exp() cannot overflow:</span>
+logvar <span style="color: #666">=</span> <span style="color: #007020">self</span><span style="color: #666">.</span>logvar[node_type](x)<span style="color: #666">.</span>clamp(<span style="color: #666">-</span><span style="color: #40A070">10.0</span>, <span style="color: #40A070">10.0</span>)
+<span style="color: #007020; font-weight: bold">if</span> <span style="color: #007020">self</span><span style="color: #666">.</span>training:  <span style="color: #60A0B0; font-style: italic"># z = mu + sigma * eps</span>
+    std <span style="color: #666">=</span> (<span style="color: #40A070">0.5</span> <span style="color: #666">*</span> logvar)<span style="color: #666">.</span>exp()
+    out[node_type] <span style="color: #666">=</span> mu <span style="color: #666">+</span> std <span style="color: #666">*</span> torch<span style="color: #666">.</span>randn_like(mu)
+<span style="color: #007020; font-weight: bold">else</span>:  <span style="color: #60A0B0; font-style: italic"># Test time: z = mu</span>
+    out[node_type] <span style="color: #666">=</span> mu
+term <span style="color: #666">=</span> <span style="color: #40A070">0.5</span> <span style="color: #666">*</span> (mu<span style="color: #666">.</span>pow(<span style="color: #40A070">2</span>) <span style="color: #666">+</span> logvar<span style="color: #666">.</span>exp() <span style="color: #666">-</span> logvar <span style="color: #666">-</span> <span style="color: #40A070">1</span>)<span style="color: #666">.</span>sum(<span style="color: #666">-</span><span style="color: #40A070">1</span>)
+kl <span style="color: #666">=</span> kl <span style="color: #666">+</span> term<span style="color: #666">.</span>mean()
+</code></pre></div>
+
 <p><strong>Added edges that never look ahead.</strong> <code>KNNEdges</code> links each node to its most similar
 nodes by cosine similarity, computed in chunks so memory stays at chunk size × number of
 nodes. Before the top-<em>k</em>, every candidate that would break the rules is masked out: the
 node itself, any node from a later time, and any node from another prediction's subgraph:</p>
-<pre><code class="language-python">sim = x[start:end] @ x.t()  # Similarity to every node.
-sim[target - start, target] = float('-inf')  # No self-loops.
-# No source newer than its target:
-newer = node_time.view(1, -1) &gt; node_time[start:end].view(-1, 1)
-sim.masked_fill_(newer, float('-inf'))
-# Only nodes of the same sampled subgraph:
-other = group.view(1, -1) != group[start:end].view(-1, 1)
-sim.masked_fill_(other, float('-inf'))
-value, index = sim.topk(k, dim=1)
-</code></pre>
+<div class="codehilite" style="background: #f0f0f0"><pre style="line-height: 125%;"><span></span><code>sim <span style="color: #666">=</span> x[start:end] <span style="color: #666">@</span> x<span style="color: #666">.</span>t()  <span style="color: #60A0B0; font-style: italic"># Similarity to every node.</span>
+sim[target <span style="color: #666">-</span> start, target] <span style="color: #666">=</span> <span style="color: #007020">float</span>(<span style="color: #4070A0">'-inf'</span>)  <span style="color: #60A0B0; font-style: italic"># No self-loops.</span>
+<span style="color: #60A0B0; font-style: italic"># No source newer than its target:</span>
+newer <span style="color: #666">=</span> node_time<span style="color: #666">.</span>view(<span style="color: #40A070">1</span>, <span style="color: #666">-</span><span style="color: #40A070">1</span>) <span style="color: #666">&gt;</span> node_time[start:end]<span style="color: #666">.</span>view(<span style="color: #666">-</span><span style="color: #40A070">1</span>, <span style="color: #40A070">1</span>)
+sim<span style="color: #666">.</span>masked_fill_(newer, <span style="color: #007020">float</span>(<span style="color: #4070A0">'-inf'</span>))
+<span style="color: #60A0B0; font-style: italic"># Only nodes of the same sampled subgraph:</span>
+other <span style="color: #666">=</span> group<span style="color: #666">.</span>view(<span style="color: #40A070">1</span>, <span style="color: #666">-</span><span style="color: #40A070">1</span>) <span style="color: #666">!=</span> group[start:end]<span style="color: #666">.</span>view(<span style="color: #666">-</span><span style="color: #40A070">1</span>, <span style="color: #40A070">1</span>)
+sim<span style="color: #666">.</span>masked_fill_(other, <span style="color: #007020">float</span>(<span style="color: #4070A0">'-inf'</span>))
+value, index <span style="color: #666">=</span> sim<span style="color: #666">.</span>topk(k, dim<span style="color: #666">=</span><span style="color: #40A070">1</span>)
+</code></pre></div>
+
 <p>Here <code>group</code> is the batch vector <code>NeighborLoader</code> gives every node (which seed's subgraph
 it was sampled for), and <code>node_time</code> is that seed's prediction time. The choice of
 neighbours carries no gradient; the edges' own switch decides whether they are used.</p>

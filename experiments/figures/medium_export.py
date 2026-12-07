@@ -54,7 +54,12 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
     html = markdown.markdown((ROOT / 'report' / 'blog.md').read_text(),
-                             extensions=['tables', 'fenced_code'])
+                             extensions=['tables', 'fenced_code',
+                                         'codehilite'],
+                             extension_configs={'codehilite': {
+                                 'noclasses': True,
+                                 'pygments_style': 'friendly',
+                                 'guess_lang': False}})
     tables = re.findall(r'<table>.*?</table>', html, flags=re.S)
     jobs = []
     for i, table in enumerate(tables, start=1):
@@ -78,9 +83,9 @@ def main() -> None:
         <style>body { max-width: 720px; margin: 40px auto; padding: 0 16px;
         font: 18px/1.6 Georgia, serif; } img { max-width: 100%; }
         code { font: inherit; color: #b0306a; }
-        pre { font: inherit; background: #f6f7f9; padding: 12px 16px;
-              white-space: pre-wrap; }
-        pre code { color: #1f4e8c; }</style>
+        pre { font: 15px/1.5 Menlo, Consolas, monospace; padding: 12px 16px;
+              background: #f6f7f9; white-space: pre-wrap; }
+        pre code, pre span { font: inherit; }</style>
         """) + html)
     print(f'{len(tables)} tables -> {OUT}')
 
