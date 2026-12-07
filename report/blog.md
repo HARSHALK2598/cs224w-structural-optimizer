@@ -1,7 +1,7 @@
 # Learning the Graph for Relational Deep Learning, in PyG
 
 *Harshal Kulkarni, CS224W project. Code:
-[PyG `contrib` PR](https://github.com/HARSHALK2598/pytorch_geometric/tree/contrib/structural-optimizer),
+[PyG pull request #10950](https://github.com/pyg-team/pytorch_geometric/pull/10950),
 [experiments](https://github.com/HARSHALK2598/cs224w-structural-optimizer).*
 
 ## Names used in this post
