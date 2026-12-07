@@ -2,9 +2,10 @@ r"""The blog's three figures, written to report/figures/.
 
     python experiments/figures/make_figures.py
 
-Figure 1 is an illustration. Figure 2 uses one driver's real driver-top3 test
-dates. Figure 3 reads results/switch_history/switch_history.json (from
-switch_history.py).
+Figure 1 is an illustration. Figure 2 reads
+results/switch_history/switch_history.json (from
+switch_history.py). Figure 3 uses one driver's
+real driver-top3 test dates.
 """
 import json
 import math
@@ -144,7 +145,7 @@ def figure1():
     plt.close(fig)
 
 
-# ---------------------------------------------------------------- Figure 2
+# ---------------------------------------------------------------- Figure 3
 # Lewis Hamilton's 30 driver-top3 test dates (driverId 0):
 TEST_DATES = [
     '2010-03-02', '2010-04-01', '2010-05-01', '2010-05-31', '2010-06-30',
@@ -156,7 +157,7 @@ TEST_DATES = [
 ]
 
 
-def figure2():
+def figure_test_setups():
     d = [datetime.fromisoformat(s) for s in TEST_DATES]
     cutoff = datetime(2010, 1, 1)
     start = datetime(2009, 1, 1)
@@ -211,12 +212,12 @@ def figure2():
                  '(Lewis Hamilton, driver-top3)', fontsize=13, x=0.5)
     fig.subplots_adjust(left=0.2, right=0.97, bottom=0.14, top=0.88,
                         hspace=0.35)
-    fig.savefig(OUT / 'fig2_test_setups.png', dpi=200)
+    fig.savefig(OUT / 'fig3_test_setups.png', dpi=200)
     plt.close(fig)
 
 
-# ---------------------------------------------------------------- Figure 3
-def figure3():
+# ---------------------------------------------------------------- Figure 2
+def figure_switches():
     path = ROOT / 'experiments/results/switch_history/switch_history.json'
     history = json.loads(path.read_text())['history']
     epochs = [h['epoch'] for h in history]
@@ -260,12 +261,12 @@ def figure3():
         line.set_linewidth(2.5)
         line.set_alpha(1)
     fig.subplots_adjust(left=0.12, right=0.88, top=0.9, bottom=0.11)
-    fig.savefig(OUT / 'fig3_switches.png', dpi=200)
+    fig.savefig(OUT / 'fig2_switches.png', dpi=200)
     plt.close(fig)
 
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     figure1()
-    figure2()
-    figure3()
+    figure_switches()
+    figure_test_setups()

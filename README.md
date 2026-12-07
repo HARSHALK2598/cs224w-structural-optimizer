@@ -7,8 +7,8 @@ arXiv:2606.08491), plus a blog post. Author: Harshal Kulkarni.
 | Repository | Contents |
 |---|---|
 | this one | experiments, configs, results, the blog post, proposal |
-| [`HARSHALK2598/pytorch_geometric`](https://github.com/HARSHALK2598/pytorch_geometric/tree/contrib/structural-optimizer), branch `contrib/structural-optimizer` | the library code and its tests (the upstream PR) |
-| same fork, branch [`fix/from-relbench-time-units`](https://github.com/HARSHALK2598/pytorch_geometric/tree/fix/from-relbench-time-units) | a separate fix to `from_relbench` for pandas 3 (its own upstream PR) |
+| [`HARSHALK2598/pytorch_geometric`](https://github.com/HARSHALK2598/pytorch_geometric/tree/contrib/structural-optimizer), branch `contrib/structural-optimizer` | the library code and its tests: [pyg-team/pytorch_geometric#10950](https://github.com/pyg-team/pytorch_geometric/pull/10950) |
+| same fork, branch [`fix/from-relbench-time-units`](https://github.com/HARSHALK2598/pytorch_geometric/tree/fix/from-relbench-time-units) | a fix to `from_relbench` for pandas 3: [pyg-team/pytorch_geometric#10949](https://github.com/pyg-team/pytorch_geometric/pull/10949) |
 
 ## Layout
 
@@ -68,7 +68,7 @@ PR (50)
 - [x] Documentation: PyG docstrings (math, `Args:`, shapes, `Example:`) for every public class
 - [x] Integration: `HeteroData`, `NeighborLoader`, any convolution (GAT and GraphConv tested), CPU and CUDA (`test/contrib` 94 passed on an NVIDIA L4, `experiments/gcp/`); `CHANGELOG.md`
 - [x] Ease of use: usage snippet; `examples/contrib/structural_optimizer_relbench.py`; every step behind a flag
-- [ ] Upstream PR to pyg-team/pytorch_geometric opened
+- [x] Upstream PRs opened: [#10950](https://github.com/pyg-team/pytorch_geometric/pull/10950) (structural optimizer), [#10949](https://github.com/pyg-team/pytorch_geometric/pull/10949) (`from_relbench` fix)
 
 Blog (25) + Medium (5)
 - [x] Motivation and method; implementation and deviations from the authors' code; code snippets; figures
