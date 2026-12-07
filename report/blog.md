@@ -227,11 +227,15 @@ learning rate 1e-4, every penalty 0) and 1 seed. The table shows the tasks with 
 model to compare against; our other runs, including rel-trial, are listed in the repo's
 `experiments/results/README.md`.
 
-| Task | Structural optimizer | GraphSAGE baseline | Released model | Paper |
-|---|---|---|---|---|
-| rel-f1 driver-top3 (top-3 finish next month) | 90.51 ± 0.86 | 90.03 ± 0.71 | 90.33 | 86.82 |
-| rel-f1 driver-dnf (retirement next month) | **81.34 ± 0.47** | 80.20 ± 0.52 | 80.41 | 78.21 |
-| rel-stack user-engagement (user active next quarter) | 90.43 | 90.55 | 90.48 | 91.62 |
+| Task | Structural optimizer | GraphSAGE baseline | Released model |
+|---|---|---|---|
+| rel-f1 driver-top3 (top-3 finish next month) | 90.51 ± 0.86 | 90.03 ± 0.71 | 90.33 |
+| rel-f1 driver-dnf (retirement next month) | **81.34 ± 0.47** | 80.20 ± 0.52 | 80.41 |
+| rel-stack user-engagement (user active next quarter) | 90.43 | 90.55 | 90.48 |
+
+The paper reports 86.82, 78.21 and 91.62 for these tasks. The released models, run with
+the authors' own code, score differently (90.33, 80.41, 90.48); we compare against the
+released models because they are what we can run and reproduce exactly.
 
 - **On all three tasks with a released model, our structural optimizer reaches its score**
   (90.51 against 90.33, 81.34 against 80.41, 90.43 against 90.48), across two databases
