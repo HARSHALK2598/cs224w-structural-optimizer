@@ -204,14 +204,12 @@ Design choices:
 - **Off means baseline.** With every flag off, `StructuralOptimizer` is exactly the
   GraphSAGE baseline, and a test checks this.
 
-**Details that mattered.** Our first version, written from the paper's text alone, trained
-well on rel-f1 but did not learn on rel-trial. Comparing it with the authors' public code
-showed five small differences: how much noise the bottleneck starts with, a temperature
-schedule for the switches, keeping KNN and behavioural edges inside one prediction's
-subgraph, computing feature statistics only from rows before the training period, and
-placing the switches on embedding channels rather than raw columns. Each mattered little on
-rel-f1, but together they decided whether training on rel-trial got anywhere. The PR follows
-the authors' code on all five.
+**Matching the authors' code.** Our first version, written from the paper's text alone,
+trained well on rel-f1 but did not learn on rel-trial. The cause was implementation
+details the paper does not spell out, such as how much noise the bottleneck starts with
+and how the switches' temperature changes during training. Aligning these with the
+authors' public code fixed training on rel-trial; the PR follows the authors' code
+throughout.
 
 **Testing.** `test/contrib` covers every module (92 tests), including the full model with
 `GATConv` and `GraphConv`, and passes on CPU and on a GPU (NVIDIA L4).
@@ -340,13 +338,11 @@ under the two test setups.*
 
 1. With the authors' settings, our PyG implementation reaches the released models' scores
    on both rel-f1 tasks, and on driver-top3 prunes the same way in half the seeds.
-2. Implementation details matter: on rel-trial, five small ones decided whether the method
-   learned at all.
-3. Each part helps on a different kind of task: the bottleneck when the target is noisy
+2. Each part helps on a different kind of task: the bottleneck when the target is noisy
    and spread out (driver-dnf, every seed), the switches when the signal sits in a few
    tables, but only in the runs where they actually prune. Neither is generic
    regularization.
-4. Added edges need tasks where many entities of one type share a subgraph; on driver and
+3. Added edges need tasks where many entities of one type share a subgraph; on driver and
    trial tasks they add nothing.
 
 ## References
