@@ -53,13 +53,13 @@ about $1.20 per hour; `--max-run-duration` stops the VM after 12 hours whatever 
 `^;^` makes `;` the separator between metadata keys, so `sweeps` can hold commas.
 
 ```bash
-curl -sLO https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/step/gpu-runs/experiments/gcp/run_sweeps.sh
+curl -sLO https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/experiments/gcp/run_sweeps.sh
 gcloud compute instances create sweeps --zone=us-central1-c \
   --machine-type=g2-standard-16 --accelerator=type=nvidia-l4,count=1 \
   --maintenance-policy=TERMINATE --boot-disk-size=200GB \
   --max-run-duration=12h --instance-termination-action=STOP \
   --image-project=deeplearning-platform-release --image-family="$FAMILY" \
-  --metadata="^;^install-nvidia-driver=True;branch=step/gpu-runs;sweeps=experiments/sweeps/gpu_driver-top3.yaml,experiments/sweeps/gpu_driver-dnf.yaml,experiments/sweeps/released_rel-stack_user-engagement.yaml" \
+  --metadata="^;^install-nvidia-driver=True;branch=main;sweeps=experiments/sweeps/gpu_driver-top3.yaml,experiments/sweeps/gpu_driver-dnf.yaml,experiments/sweeps/released_rel-stack_user-engagement.yaml" \
   --metadata-from-file=startup-script=run_sweeps.sh
 ```
 

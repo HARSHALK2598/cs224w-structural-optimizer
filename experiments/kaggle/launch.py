@@ -22,7 +22,7 @@ def main():
                         'the sweep, e.g. a benchmark.')
     parser.add_argument('--name', default=None,
                         help='The notebook name (default: from the config).')
-    parser.add_argument('--project-branch', default='step/report')
+    parser.add_argument('--project-branch', default='main')
     parser.add_argument('--pyg-branch', default='contrib/structural-optimizer')
     args = parser.parse_args()
     template = (Path(__file__).parent / 'run_sweep_kernel.py').read_text()
