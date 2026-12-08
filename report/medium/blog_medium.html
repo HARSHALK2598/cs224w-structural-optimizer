@@ -37,17 +37,16 @@ names two problems with it:</p>
 Nothing in PyG does this at training time. PyG's explainers learn feature and edge masks
 only after training, for one prediction at a time.</p>
 <h2>2. The structural optimizer</h2>
-<p>The <em>GraphSAGE baseline</em>, RelBench's standard GNN, which learns nothing about the graph,
-has three steps: encode each row's columns into a vector, run
-message passing over the database graph, and predict with an MLP. The structural
-optimizer keeps all three and inserts its additions between them. For one row of a
-table, in order:</p>
+<p>RelBench's standard model, which we call the <em>GraphSAGE baseline</em>, has three steps:
+encode each row's columns into a vector, run message passing over the database graph, and
+predict with an MLP. The structural optimizer keeps all three and inserts four additions
+between them: channel switches, table switches, a bottleneck and added edges. For one row
+of a table, in order:</p>
 <ol>
 <li><strong>Encode the row.</strong> Its columns and a time encoding become a vector <em>h</em> of size <em>d</em>.</li>
 <li><strong>Channel switches.</strong> Each of the <em>d</em> channels of <em>h</em> is multiplied by its own switch
    between 0 and 1. During training this acts as a learned dropout; at test time, a channel
-   whose switch ends below a cut-off is removed. The paper describes them as column-level
-   switches; its code, and our default, put them on embedding channels (Section 3).</li>
+   whose switch ends below a cut-off is removed.</li>
 <li><strong>Table switch.</strong> All of <em>h</em> is multiplied by one switch per table, so a closed switch
    drops every row of that table at once.</li>
 <li><strong>Bottleneck.</strong> A variational information bottleneck replaces <em>h</em> with a noisy,
@@ -63,17 +62,18 @@ A → B → C into a direct A → C edge. <em>KNN</em> edges link each driver to
 drivers. <em>Behavioural</em> edges link drivers whose linked rows look alike.</p>
 <p><strong>How the switches work.</strong> Each switch is a Hard-Concrete gate (Louizos et al.): a learned
 logit, sampled during training so it stays differentiable. At test time a switch is open
-if <em>sigmoid(logit) &gt; threshold</em>. The paper's code tries six thresholds from 0.5 to 0.9 and
-keeps the one that scores best on validation.</p>
+if <em>sigmoid(logit)</em> is above a cut-off; the paper's code tries six cut-offs from 0.5 to 0.9
+and keeps the one that scores best on validation.</p>
 <p><strong>The loss</strong> adds a penalty on the expected number of open switches, and the bottleneck's
-KL divergence, which pulls every <em>z</em> toward pure noise, <em>N(0, 1)</em>:</p>
+KL divergence, which pulls every <em>z</em> toward pure noise, <em>N(0, 1)</em>. The weights λ and β set
+how hard each is pushed; with both at 0, nothing pushes switches closed:</p>
 <div class="codehilite" style="background: #f0f0f0"><pre style="line-height: 125%;"><span></span><code>loss = task loss + λ · E[number of open switches] + β · KL
 KL = Σ_tables mean_rows Σ_channels KL(N(μ, σ²) ‖ N(0, 1))
 </code></pre></div>
 
 <p><img alt="Figure 1" src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/figures/fig1_method.png" />
-<em>Figure 1. Around one driver in rel-f1, before and after the four additions (illustration;
-which tables and columns switch off is learned per task).</em></p>
+<em>Figure 1. Around one driver in rel-f1, before and after the four additions (an
+illustration: which tables, channels and edge types switch off is learned per task).</em></p>
 <p>Course connections:</p>
 <ul>
 <li>Two-hop shortcuts are close to RelGNN's <em>atomic routes</em> (Chen et al., 2025): paths that let
@@ -88,7 +88,8 @@ which tables and columns switch off is learned per task).</em></p>
 <h2>3. Implementation in PyG</h2>
 <p>Each addition is its own module in <code>torch_geometric.contrib</code>, so it can be used alone:</p>
 <figure><img src="https://raw.githubusercontent.com/HARSHALK2598/cs224w-structural-optimizer/main/report/medium/table1.png" alt="Table 1"></figure>
-<p>Usage on RelBench (from <code>examples/contrib/structural_optimizer_relbench.py</code>):</p>
+<p>Usage on RelBench (abridged from <code>examples/contrib/structural_optimizer_relbench.py</code>,
+which also shows the data loading and training loop):</p>
 <div class="codehilite" style="background: #f0f0f0"><pre style="line-height: 125%;"><span></span><code><span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">torch_geometric.contrib.nn.models</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> (
     KNNEdges, StructuralOptimizer, TwoHopEdges)
 <span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">torch_geometric.contrib.transforms</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> TemporalContinuity
@@ -117,7 +118,7 @@ loss <span style="color: #666">=</span> task_loss(pred, y) <span style="color: #
 "stretched" sigmoid: noise is pushed through the logit, stretched to the interval
 (γ, ζ) = (−0.1, 1.1) and clipped to [0, 1]. Clipping makes exactly 0 and exactly 1 likely
 outcomes, while the logit still gets gradients through the noise (the reparameterization
-trick). At test time the switch is a plain threshold:</p>
+trick). At test time the switch is a plain cut-off (<code>threshold</code> in the code):</p>
 <div class="codehilite" style="background: #f0f0f0"><pre style="line-height: 125%;"><span></span><code><span style="color: #007020; font-weight: bold">def</span><span style="color: #BBB"> </span><span style="color: #06287E">forward</span>(<span style="color: #007020">self</span>):
     <span style="color: #007020; font-weight: bold">if</span> <span style="color: #007020; font-weight: bold">not</span> <span style="color: #007020">self</span><span style="color: #666">.</span>training:  <span style="color: #60A0B0; font-style: italic"># Test time: a hard 0/1 switch.</span>
         <span style="color: #007020; font-weight: bold">return</span> (<span style="color: #007020">self</span><span style="color: #666">.</span>logit<span style="color: #666">.</span>sigmoid() <span style="color: #666">&gt;</span> <span style="color: #007020">self</span><span style="color: #666">.</span>threshold)<span style="color: #666">.</span>float()
@@ -210,9 +211,9 @@ control: standard dropout of the same strength as the switches' noise.</p>
   to 90.5. The switches separate only after about 15 epochs, so a run whose best
   validation score comes earlier keeps everything; this happened in half the seeds.</li>
 <li><strong>The added edges did not help.</strong> On rel-f1, each prediction's subgraph holds a single
-  driver, so there is nothing to link. On rel-stack they can reach the user, but with
-  every switch open, our model and the released model both ended level with the
-  baseline.</li>
+  driver, so there is nothing to link. On rel-stack they can reach the user, but its
+  released settings set every penalty to 0, so no switch closes, and our model and the
+  released model both ended level with the baseline.</li>
 <li><strong>It is not generic regularization.</strong> The dropout control gives nothing on
   driver-top3 and only an inconsistent gain on driver-dnf.</li>
 </ul>

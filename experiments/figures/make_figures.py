@@ -113,13 +113,13 @@ def figure1():
             box(ax, xy, name, color=ORANGE, sub='compressed (bottleneck)',
                 w=2.7)
         elif name == 'Results':
-            box(ax, xy, name, sub='some columns off', w=2.3)
+            box(ax, xy, name, sub='some channels off', w=2.3)
         elif name in added:
             box(ax, xy, name, color=AQUA, w=2.3)
         else:
             box(ax, xy, name, off=name in off, w=2.3,
                 sub='switched off' if name in off else None)
-    ax.set_title('After: the structural optimizer\n(every table, column and '
+    ax.set_title('After: the structural optimizer\n(every table, channel and '
                  'added edge type has an on/off switch)', fontsize=13,
                  color=INK, pad=10)
 
