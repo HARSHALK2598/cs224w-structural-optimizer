@@ -213,19 +213,14 @@ public code. The PR follows the authors' code throughout.
 **Testing.** `test/contrib` covers every module (92 tests), including the full model with
 `GATConv` and `GraphConv`, and passes on CPU and on a GPU (NVIDIA L4).
 
-## 4. Results, and where each addition helps
+## 4. Results
 
-*Note:* all numbers use the paper's *full-history test*, where a prediction at time *t* may
-use every earlier row. RelBench's standard *cutoff test* uses only rows from before the
-test period. Section 5 explains the difference.
+*Note:* all numbers are test ROC-AUC on the paper's *full-history test*, where a prediction
+at time *t* may use every earlier row (Section 5 compares it with RelBench's standard
+test).
 
-Test ROC-AUC, mean ± std over seeds. The *released models* are the trained models the
-authors published with their code. For rel-f1 we used the settings saved in them (1 GNN
-layer, hidden size 64, 16 neighbours, learning rate 3e-3) and 6 seeds. For rel-stack we
-used the settings saved in its released model (2 layers, 128 neighbours, hidden size 256,
-learning rate 1e-4, every penalty 0) and 1 seed. The table shows the tasks with a released
-model to compare against; our other runs, including rel-trial, are listed in the repo's
-`experiments/results/README.md`.
+**Does our implementation match the authors'?** We trained it with the settings saved in
+the authors' released models: 6 seeds on rel-f1, 1 seed on the larger rel-stack.
 
 | Task | Structural optimizer | GraphSAGE baseline | Released model |
 |---|---|---|---|
@@ -233,91 +228,46 @@ model to compare against; our other runs, including rel-trial, are listed in the
 | rel-f1 driver-dnf (retirement next month) | **81.34 ± 0.47** | 80.20 ± 0.52 | 80.41 |
 | rel-stack user-engagement (user active next quarter) | 90.43 | 90.55 | 90.48 |
 
-The paper reports 86.82, 78.21 and 91.62 for these tasks. The released models, run with
-the authors' own code, score differently (90.33, 80.41, 90.48); we compare against the
-released models because they are what we can run and reproduce exactly.
+Yes: on all three tasks, our structural optimizer reaches the released model's score. The
+paper reports 86.82, 78.21 and 91.62 for these tasks; the released models, run with the
+authors' own code, score as above, and we compare against them because they are what we
+can run and reproduce exactly. Our other runs, including rel-trial, are listed in the
+repo's `experiments/results/README.md`.
 
-- **On all three tasks with a released model, our structural optimizer reaches its score**
-  (90.51 against 90.33, 81.34 against 80.41, 90.43 against 90.48), across two databases
-  and very different settings.
-- **On driver-dnf, the structural optimizer is ahead in all 6 seeds**, by 1.1 on average.
-- **On driver-top3, the result depends on the seed.** Three of the six seeds pruned the
-  graph, like the released model (only the results, standings and qualifying tables, no
-  added edges), and scored 91.1 to 91.4; the other three kept everything and scored 89.4
-  to 90.5. The reason is explained below.
-- **On rel-stack, it is level with the baseline, as is the released model.** With every
-  penalty 0, no switch closes, so the full model is the baseline plus added edges.
+**Which part helps?** We added one part at a time to the baseline on rel-f1, plus a
+control: standard dropout of the same strength as the switches' noise.
 
-The training settings matter more than any addition: one GNN layer instead of two moved
-our driver-top3 baseline from 82.5 to 87.9, because a driver's recent results are one hop
-away.
-
-**Which part helps.** To find out, we added one part at a time to the baseline (rel-f1,
-released settings), on the first 3 of the 6 seeds; its baseline and full-model rows
-therefore differ a little from the table above. As a control, we added standard dropout
-to the embeddings with p = 0.08, which matches the random scaling of the channel switches
-at the start of training (a relative spread of 0.30).
-
-| Test ROC-AUC, 3 seeds | driver-top3 | driver-dnf |
+| rel-f1, first 3 of the 6 seeds | driver-top3 | driver-dnf |
 |---|---|---|
 | GraphSAGE baseline | 90.02 ± 0.72 | 80.10 ± 0.41 |
-| + standard dropout | 90.03 ± 0.63 | 80.65 ± 0.86 |
+| + standard dropout (control) | 90.03 ± 0.63 | 80.65 ± 0.86 |
 | + channel switches only | 90.43 ± 0.14 | 80.68 ± 1.63 |
 | + table switches only | 89.39 ± 0.81 | 81.05 ± 0.96 |
 | + bottleneck only | 89.95 ± 0.69 | **82.08 ± 0.20** |
 | + added edges only | 90.12 ± 0.37 | 80.44 ± 0.86 |
 | Full structural optimizer | **90.99 ± 0.44** | 81.44 ± 0.30 |
 
-**It is not generic regularization.** Matched dropout gives nothing on driver-top3 and an
-inconsistent +0.6 on driver-dnf.
-
-**On driver-top3, pruning helps when it happens.** Over the six seeds, the
-three seeds that kept just the results, standings and qualifying tables, and no added
-edges, scored 91.08, 91.39 and 91.15; the three that kept everything scored 90.52, 89.35
-and 89.60. A top-3 finish depends on recent form, which sits in those three tables, so
-dropping the rest removes noise: the paper's "information overload" at work. Whether a
-seed prunes depends on which epoch scores best on validation: the pruned runs peaked late
-(epochs 24, 26 and 47), the others early (epochs 2, 4 and 5), before the switches had
-moved. Only the combination prunes; table switches alone never did. The reason is how
-little the switches move:
-
-- A switch starts at probability 0.88 (logit 2), and Adam moves its logit by at most about
-  the learning rate per step. A driver-top3 run is only 300 steps (6 per epoch), so a
-  switch can lose only a few hundredths.
-- Pruning therefore comes from the test-time cut-off search: a cut-off such as 0.86 falls
-  in the small gap the penalty opened and closes the switches below it (Figure 2).
+- **The bottleneck helps when the target is noisy.** On driver-dnf it adds 2.0 on its
+  own, and the full model is ahead of the baseline in every seed. Retiring from a race is
+  largely random and there are only 11,411 training rows, so compressing each embedding
+  keeps the model from memorizing noise.
+- **The switches help when the signal sits in a few tables, if they prune.** On
+  driver-top3, runs that kept only the results, standings and qualifying tables (as the
+  released model does) scored 91.1 to 91.4; runs that kept everything scored 89.4 to
+  90.5. With these settings the switches move very little during training (Figure 2), so
+  whether a run prunes depends on how long it trains before its best validation score;
+  this happened in half the seeds.
+- **The added edges did not help.** On rel-f1, each prediction's subgraph holds a single
+  driver, so there is nothing to link. On rel-stack they can reach the user, but with
+  every switch open, our model and the released model both ended level with the
+  baseline.
+- **It is not generic regularization.** The dropout control gives nothing on
+  driver-top3 and only an inconsistent gain on driver-dnf.
 
 ![Figure 2](figures/fig2_switches.png)
-*Figure 2. Every switch over one training run on driver-top3 (300 steps). The grey lines
-are the six test-time cut-offs the search tries; the switches never leave a narrow band.*
-
-**On driver-dnf, the gain comes from the bottleneck:** +2.0, with every seed between 81.9
-and 82.3, the only large and consistent effect. Retiring from a race is largely random, so
-the signal is weak and spread out, and 11,411 training rows are easy to overfit.
-Compressing every embedding toward a simple prior removes detail the target cannot
-support. We measured what the trained bottleneck keeps, per table, on the validation rows
-(medians; `experiments/benchmarks/bottleneck_stats.py`), for our model and for the
-authors' released one:
-
-| Table | Signal / noise \|μ\|/σ, ours | Released model |
-|---|---|---|
-| results | **0.20** | 0.18 |
-| drivers | 0.12 | 0.21 |
-| standings | 0.11 | 0.13 |
-| qualifying | **0.07** | 0.09 |
-
-During training each channel is mostly noise (σ ≈ 2, against |μ| ≈ 0.1–0.3); at test
-time z = μ and the noise is off. Like dropout, this stops the model memorizing a noisy
-target. Both models keep the most of *results*, which holds past finishing statuses, and
-the least of *qualifying*.
-
-**Added edges never helped (+0.1, +0.3), and here they cannot.** A prediction's subgraph
-contains one driver, so KNN and behavioural edges have nothing to link; with one layer,
-temporal and two-hop edges never reach the driver. The paper's answer to semantic
-fragmentation needs tasks where many entities of one type meet in a subgraph, such as
-users who share events or friends. On rel-stack, two layers let the added edges reach the
-user, but with every switch open they did not help either: the full model (90.43) and the
-released model (90.48) both ended level with the baseline (90.55).
+*Figure 2. Every switch over one training run on driver-top3. The grey lines are the
+test-time cut-offs; a switch below the chosen cut-off is closed. The switches stay in a
+narrow band, so small differences decide what gets pruned.*
 
 ## 5. The test setup is the main assumption
 
