@@ -36,17 +36,16 @@ only after training, for one prediction at a time.
 
 ## 2. The structural optimizer
 
-The *GraphSAGE baseline*, RelBench's standard GNN, which learns nothing about the graph,
-has three steps: encode each row's columns into a vector, run
-message passing over the database graph, and predict with an MLP. The structural
-optimizer keeps all three and inserts its additions between them. For one row of a
-table, in order:
+RelBench's standard model, which we call the *GraphSAGE baseline*, has three steps:
+encode each row's columns into a vector, run message passing over the database graph, and
+predict with an MLP. The structural optimizer keeps all three and inserts four additions
+between them: channel switches, table switches, a bottleneck and added edges. For one row
+of a table, in order:
 
 1. **Encode the row.** Its columns and a time encoding become a vector *h* of size *d*.
 2. **Channel switches.** Each of the *d* channels of *h* is multiplied by its own switch
    between 0 and 1. During training this acts as a learned dropout; at test time, a channel
-   whose switch ends below a cut-off is removed. The paper describes them as column-level
-   switches; its code, and our default, put them on embedding channels (Section 3).
+   whose switch ends below a cut-off is removed.
 3. **Table switch.** All of *h* is multiplied by one switch per table, so a closed switch
    drops every row of that table at once.
 4. **Bottleneck.** A variational information bottleneck replaces *h* with a noisy,
@@ -63,11 +62,12 @@ drivers. *Behavioural* edges link drivers whose linked rows look alike.
 
 **How the switches work.** Each switch is a Hard-Concrete gate (Louizos et al.): a learned
 logit, sampled during training so it stays differentiable. At test time a switch is open
-if *sigmoid(logit) > threshold*. The paper's code tries six thresholds from 0.5 to 0.9 and
-keeps the one that scores best on validation.
+if *sigmoid(logit)* is above a cut-off; the paper's code tries six cut-offs from 0.5 to 0.9
+and keeps the one that scores best on validation.
 
 **The loss** adds a penalty on the expected number of open switches, and the bottleneck's
-KL divergence, which pulls every *z* toward pure noise, *N(0, 1)*:
+KL divergence, which pulls every *z* toward pure noise, *N(0, 1)*. The weights λ and β set
+how hard each is pushed; with both at 0, nothing pushes switches closed:
 
 ```
 loss = task loss + λ · E[number of open switches] + β · KL
@@ -75,8 +75,8 @@ KL = Σ_tables mean_rows Σ_channels KL(N(μ, σ²) ‖ N(0, 1))
 ```
 
 ![Figure 1](figures/fig1_method.png)
-*Figure 1. Around one driver in rel-f1, before and after the four additions (illustration;
-which tables and columns switch off is learned per task).*
+*Figure 1. Around one driver in rel-f1, before and after the four additions (an
+illustration: which tables, channels and edge types switch off is learned per task).*
 
 Course connections:
 
@@ -102,7 +102,8 @@ Each addition is its own module in `torch_geometric.contrib`, so it can be used 
 | `GatedHeteroConv` | message passing with a switch per added edge type (step 5) |
 | `StructuralOptimizer` | all of the above, each behind a flag |
 
-Usage on RelBench (from `examples/contrib/structural_optimizer_relbench.py`):
+Usage on RelBench (abridged from `examples/contrib/structural_optimizer_relbench.py`,
+which also shows the data loading and training loop):
 
 ```python
 from torch_geometric.contrib.nn.models import (
@@ -137,7 +138,7 @@ Three pieces of the code show how the additions work (abridged from the PR).
 "stretched" sigmoid: noise is pushed through the logit, stretched to the interval
 (γ, ζ) = (−0.1, 1.1) and clipped to [0, 1]. Clipping makes exactly 0 and exactly 1 likely
 outcomes, while the logit still gets gradients through the noise (the reparameterization
-trick). At test time the switch is a plain threshold:
+trick). At test time the switch is a plain cut-off (`threshold` in the code):
 
 ```python
 def forward(self):
@@ -258,9 +259,9 @@ control: standard dropout of the same strength as the switches' noise.
   to 90.5. The switches separate only after about 15 epochs, so a run whose best
   validation score comes earlier keeps everything; this happened in half the seeds.
 - **The added edges did not help.** On rel-f1, each prediction's subgraph holds a single
-  driver, so there is nothing to link. On rel-stack they can reach the user, but with
-  every switch open, our model and the released model both ended level with the
-  baseline.
+  driver, so there is nothing to link. On rel-stack they can reach the user, but its
+  released settings set every penalty to 0, so no switch closes, and our model and the
+  released model both ended level with the baseline.
 - **It is not generic regularization.** The dropout control gives nothing on
   driver-top3 and only an inconsistent gain on driver-dnf.
 
@@ -269,26 +270,20 @@ control: standard dropout of the same strength as the switches' noise.
 The switches of the three tables a top-3 finish depends on rise; all others fall. Once they
 separate, after about 15 epochs, a cut-off such as 0.86 keeps only those three tables.*
 
-## 5. The test setup is the main assumption
+## 5. The test setup
 
-All our numbers use the authors' test setup, the full-history test. RelBench's standard
-cutoff test differs:
-
-- Test predictions are monthly, from 2010-03 to 2013-03, the same 42 drivers about 17
-  times each. Under the full-history test, a 2012 prediction sees every race before 2012;
-  under the RelBench cutoff test, only rows before 2010 (Figure 3).
-- No prediction sees its own answer: we checked that no sampled row and no added edge comes
-  from after a prediction's own date.
-- Later predictions do see earlier test periods' results, and recent form is exactly the
-  signal that matters. The two setups answer different questions: the full-history test
-  asks how well a model does when it is kept up to date with all past data, the RelBench
-  cutoff test how well it does when frozen at one date. Scores from one are not comparable
-  with the other: the released driver-top3 model scores 90.33 on the full-history test and
-  83.98 under the cutoff.
+Following the paper's code, every test prediction may read all rows from before its own
+date. RelBench's standard test instead freezes the database at the start of the test
+period (1 January 2010 for rel-f1), so later predictions read an ever older snapshot
+(Figure 3). No prediction sees its own answer in either setup; we checked that no sampled
+row and no added edge comes from after a prediction's date. But later predictions do see
+earlier test months, which makes the full-history test easier: the released driver-top3
+model scores 90.33 on it and 83.98 on RelBench's test. Our numbers are therefore
+comparable with the released models, not with RelBench leaderboards.
 
 ![Figure 3](figures/fig3_test_setups.png)
-*Figure 3. Three of one driver's 30 monthly test predictions, and the rows each may read
-under the two test setups.*
+*Figure 3. Three of one driver's test predictions, and the rows each may read under the
+two setups.*
 
 ## 6. Takeaways
 
