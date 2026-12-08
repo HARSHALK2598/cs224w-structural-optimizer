@@ -1,5 +1,6 @@
 r"""Every switch's probability sigmoid(logit) after each training epoch, for
-one structural-optimizer run with the tuned settings (blog Figure 3).
+one structural-optimizer run with the released driver-top3 settings
+(blog Figure 2).
 
     python experiments/figures/switch_history.py  # writes switch_history.json
 """
@@ -14,16 +15,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import train  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / 'results/switch_history'
-ARGV = [
-    '--model', 'filter', '--seed', '0', '--epochs', '50', '--lr', '0.001',
-    '--weight-decay', '0.005', '--batch-size', '256', '--num-neighbors', '64',
-    '--channels', '128', '--num-layers', '1', '--temporal-strategy',
-    'uniform', '--dedup-encoder', '--nan-safe-numerical', '--full-db',
-    '--strict-time', '--lambda-col', '0.0001', '--lambda-table', '0.0001',
-    '--lambda-template', '0.0001', '--inject',
-    'temporal,twohop,knn,behavioral', '--template-gates', '--beta-vib',
-    '0.001', '--knn-n', '10', '--temporal-m', '5', '--behavioral-threshold',
-    '0.8', '--gate-init', '2.0'
+ARGV = [  # The full model of sweeps/gpu_driver-top3.yaml (released settings).
+    '--model', 'filter', '--seed', '0', '--epochs', '50', '--lr', '0.003',
+    '--weight-decay', '0.0', '--batch-size', '256', '--num-neighbors', '16',
+    '--channels', '64', '--num-layers', '1', '--temporal-strategy', 'last',
+    '--dedup-encoder', '--nan-safe-numerical', '--full-db', '--strict-time',
+    '--gate-init', '2.0', '--gate-temperature', '1.0',
+    '--gate-temperature-end', '0.5', '--gate-warmup-epochs', '10',
+    '--column-switches', 'channel', '--lambda-col', '0.1',
+    '--lambda-table', '0.0001', '--inject', 'temporal,twohop,knn,behavioral',
+    '--template-gates', '--lambda-template', '0.001', '--beta-vib', '0.001',
+    '--knn-n', '25', '--temporal-m', '3', '--behavioral-threshold', '0.95'
 ]
 
 
@@ -55,6 +57,8 @@ def main():
     history = [dict(epoch=0, **sigmoids(model))]
     start = time.time()
     for epoch in range(1, args.epochs + 1):
+        for gate in train.gates_of(model):  # The schedule, as in train.fit.
+            gate.temperature = train.gate_temperature(args, epoch)
         train.train_epoch(model, loaders['train'], optimizer, spec,
                           task.entity_table, device,
                           args.max_steps_per_epoch)

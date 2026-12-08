@@ -8,7 +8,6 @@ switch_history.py). Figure 3 uses one driver's
 real driver-top3 test dates.
 """
 import json
-import math
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -222,45 +221,36 @@ def figure_switches():
     history = json.loads(path.read_text())['history']
     epochs = [h['epoch'] for h in history]
     keys = [k for k in history[0] if k != 'epoch']
-    kinds = [('table', 'table switch', ORANGE),
-             ('column', 'column switch', BLUE),
-             ('edge', 'added-edge-type switch', AQUA)]
-    fig, ax = plt.subplots(figsize=(11, 6))
+    kinds = [('column', 'channel switches', BLUE),
+             ('edge', 'added-edge switches', AQUA),
+             ('table', 'table switches', ORANGE)]
+    values = [h[k] for h in history for k in keys]
+    low, high = min(values), max(values)
+    pad = 0.15 * (high - low)
+    fig, ax = plt.subplots(figsize=(10, 5.2))
     for thr in [0.5, 0.7, 0.78, 0.82, 0.86, 0.9]:
-        ax.axhline(thr, color=MUTED, lw=1, zorder=1)
-        ax.text(50.6, thr, f'cut-off {thr:g}', va='center', fontsize=9,
-                color=INK2)
-    floor = 1 / (1 + math.exp(-(2.0 - 300 * 1e-3)))
-    ax.axhline(floor, color=INK, lw=1.2, ls=(0, (4, 3)), zorder=1)
-    ax.text(1, floor - 0.018, f'lowest value reachable in 300 training '
-            f'steps ({floor:.3f})', fontsize=9, color=INK, va='top')
+        if low - pad < thr < high + pad:
+            ax.axhline(thr, color=MUTED, lw=1, ls=(0, (4, 3)), zorder=1)
+            ax.text(epochs[-1] + 0.6, thr, f'cut-off {thr:g}', va='center',
+                    fontsize=10, color=INK2)
     for prefix, label, color in kinds:
         ks = [k for k in keys if k.startswith(prefix + '/')]
         for i, k in enumerate(ks):
-            ax.plot(epochs, [h[k] for h in history], color=color, lw=1,
-                    alpha=0.6, zorder=2,
+            ax.plot(epochs, [h[k] for h in history], color=color,
+                    lw=1.6 if prefix == 'table' else 0.8,
+                    alpha=0.9 if prefix == 'table' else 0.35, zorder=2,
                     label=f'{label} ({len(ks)})' if i == 0 else None)
-    ax.text(25, 0.66, 'All switches start at 0.88 and never go below 0.846.\n'
-            'A cut-off inside that narrow band switches some of them off;\n'
-            'a cut-off below it (0.82 or lower) keeps every one on.',
-            ha='center', va='center', fontsize=11, color=INK,
-            linespacing=1.5)
-    ax.set_xlim(0, 50)
-    ax.set_ylim(0.45, 0.95)
-    ax.set_xlabel('training epoch (6 optimizer steps each)')
-    ax.set_ylabel('switch probability\n(the switch is on if above the '
-                  'cut-off)')
-    ax.set_title('The switches barely move during training, so the chosen '
-                 'cut-off decides what is pruned', loc='left', fontsize=12)
+    ax.set_xlim(0, epochs[-1])
+    ax.set_ylim(low - pad, high + pad)
+    ax.set_xlabel('training epoch')
+    ax.set_ylabel('switch probability')
     for side in ['right', 'top']:
         ax.spines[side].set_visible(False)
-    leg = ax.legend(loc='lower left', frameon=False, fontsize=10,
-                    title='each line is one switch')
-    leg.get_title().set_color(INK2)
+    leg = ax.legend(loc='lower left', frameon=False, fontsize=10)
     for line in leg.get_lines():
         line.set_linewidth(2.5)
         line.set_alpha(1)
-    fig.subplots_adjust(left=0.12, right=0.88, top=0.9, bottom=0.11)
+    fig.subplots_adjust(left=0.09, right=0.87, top=0.96, bottom=0.11)
     fig.savefig(OUT / 'fig2_switches.png', dpi=200)
     plt.close(fig)
 
