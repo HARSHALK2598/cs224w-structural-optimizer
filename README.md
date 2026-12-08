@@ -1,8 +1,17 @@
 # Learning the Graph for Relational Deep Learning
 
-CS224W project: a PR to `torch_geometric.contrib` implementing the structural optimizer of
-*What Makes a Desired Graph for Relational Deep Learning?* (Cheng & Luo, ICML 2026,
-arXiv:2606.08491), plus a blog post. Author: Harshal Kulkarni.
+CS224W project (Project 3): a PR to `torch_geometric.contrib` implementing the structural
+optimizer of *What Makes a Desired Graph for Relational Deep Learning?* (Cheng & Luo, ICML
+2026, arXiv:2606.08491), plus a blog post. Author: Harshal Kulkarni.
+
+**Start here**
+
+- The code: [pyg-team/pytorch_geometric#10950](https://github.com/pyg-team/pytorch_geometric/pull/10950)
+  (and the small fix it needs, [#10949](https://github.com/pyg-team/pytorch_geometric/pull/10949))
+- The blog post: [`report/blog.md`](report/blog.md) (also submitted as a Medium draft)
+- How every number was produced: [`experiments/results/README.md`](experiments/results/README.md)
+
+This repository holds the experiments behind the blog; the library code lives in the PR.
 
 | Repository | Contents |
 |---|---|
@@ -20,7 +29,7 @@ experiments/kaggle/        runs a sweep config as a Kaggle notebook
 experiments/gcp/           GPU check on a Google Cloud VM
 experiments/benchmarks/    memory probe, bottleneck statistics, scoring the authors' models
 experiments/figures/       the blog's figures
-experiments/colab_*.ipynb  Colab notebooks; colab_dataset.ipynb runs any task
+experiments/colab_*.ipynb  Colab notebooks: colab_dataset.ipynb runs any task; colab_authors_weights.ipynb scores the released models
 experiments/tests/         tests of the experiment code
 experiments/results/       one CSV row per run; index in experiments/results/README.md
 proposal/                  proposal.tex
@@ -66,12 +75,18 @@ and `experiments/results/README.md`.
 ## Rubric checklist
 
 PR (50)
-- [x] Correctness: Tests 1–5; `test/contrib` 92 passed, 11 skipped; flake8 and yapf clean
+- [x] Correctness: `test/contrib` passes on CPU (92 passed, 11 skipped) and on an NVIDIA L4
+  (94 passed); PyG's pre-commit hooks, `mypy` and the docs build show no issues in the changed
+  files; matches the authors' released models on rel-f1 driver-top3, driver-dnf and rel-stack
+  user-engagement
 - [x] Documentation: PyG docstrings (math, `Args:`, shapes, `Example:`) for every public class
-- [x] Integration: `HeteroData`, `NeighborLoader`, any convolution (GAT and GraphConv tested), CPU and CUDA (`test/contrib` 94 passed on an NVIDIA L4, `experiments/gcp/`); `CHANGELOG.md`
-- [x] Ease of use: usage snippet; `examples/contrib/structural_optimizer_relbench.py`; every step behind a flag
-- [x] Upstream PRs opened: [#10950](https://github.com/pyg-team/pytorch_geometric/pull/10950) (structural optimizer), [#10949](https://github.com/pyg-team/pytorch_geometric/pull/10949) (`from_relbench` fix)
+- [x] Integration: `HeteroData`, `NeighborLoader`, any bipartite convolution (GAT and
+  GraphConv tested), CPU and CUDA, `CHANGELOG.md`
+- [x] Ease of use: one class with every step behind a flag (all off = the GraphSAGE
+  baseline); `examples/contrib/structural_optimizer_relbench.py`
+- [x] Upstream PRs opened: [#10950](https://github.com/pyg-team/pytorch_geometric/pull/10950),
+  [#10949](https://github.com/pyg-team/pytorch_geometric/pull/10949)
 
 Blog (25) + Medium (5)
-- [x] Motivation and method; implementation and deviations from the authors' code; code snippets; figures
-- [ ] Published on Medium
+- [x] Motivation and method, implementation, code snippets, figures (`report/blog.md`)
+- [x] Medium draft under the account `harshalk2598`
