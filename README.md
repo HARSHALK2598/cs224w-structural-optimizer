@@ -29,7 +29,7 @@ experiments/kaggle/        runs a sweep config as a Kaggle notebook
 experiments/gcp/           GPU check on a Google Cloud VM
 experiments/benchmarks/    memory probe, bottleneck statistics, scoring the authors' models
 experiments/figures/       the blog's figures
-experiments/colab_*.ipynb  Colab notebooks; colab_dataset.ipynb runs any task (others are from early development)
+experiments/colab_*.ipynb  Colab notebooks: colab_dataset.ipynb runs any task; colab_authors_weights.ipynb scores the released models
 experiments/tests/         tests of the experiment code
 experiments/results/       one CSV row per run; index in experiments/results/README.md
 proposal/                  proposal.tex
