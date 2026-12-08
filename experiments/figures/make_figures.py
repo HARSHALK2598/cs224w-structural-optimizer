@@ -240,6 +240,15 @@ def figure_switches():
                     lw=1.6 if prefix == 'table' else 0.8,
                     alpha=0.9 if prefix == 'table' else 0.35, zorder=2,
                     label=f'{label} ({len(ks)})' if i == 0 else None)
+    rising = [k.split('/', 1)[1] for k in keys
+              if k.startswith('table/') and history[-1][k] > history[0][k]]
+    ax.text(2, high + 0.45 * pad,
+            'kept: the ' + ', '.join(sorted(rising)) + ' tables',
+            fontsize=11, color=ORANGE)
+    ax.text(epochs[-1] * 0.36, low + 0.25 * (high - low),
+            'everything else: the other tables,\n'
+            'every added-edge type and every channel', fontsize=11,
+            color=INK2, linespacing=1.4)
     ax.set_xlim(0, epochs[-1])
     ax.set_ylim(low - pad, high + pad)
     ax.set_xlabel('training epoch')

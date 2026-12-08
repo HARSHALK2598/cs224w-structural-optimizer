@@ -251,12 +251,12 @@ control: standard dropout of the same strength as the switches' noise.
   own, and the full model is ahead of the baseline in every seed. Retiring from a race is
   largely random and there are only 11,411 training rows, so compressing each embedding
   keeps the model from memorizing noise.
-- **The switches help when the signal sits in a few tables, if they prune.** On
-  driver-top3, runs that kept only the results, standings and qualifying tables (as the
-  released model does) scored 91.1 to 91.4; runs that kept everything scored 89.4 to
-  90.5. With these settings the switches move very little during training (Figure 2), so
-  whether a run prunes depends on how long it trains before its best validation score;
-  this happened in half the seeds.
+- **The switches help when the signal sits in a few tables, if training runs long
+  enough.** On driver-top3, the switches of the results, standings and qualifying tables
+  rise while every other switch falls (Figure 2). Runs that kept only those three tables,
+  as the released model does, scored 91.1 to 91.4; runs that kept everything scored 89.4
+  to 90.5. The switches separate only after about 15 epochs, so a run whose best
+  validation score comes earlier keeps everything; this happened in half the seeds.
 - **The added edges did not help.** On rel-f1, each prediction's subgraph holds a single
   driver, so there is nothing to link. On rel-stack they can reach the user, but with
   every switch open, our model and the released model both ended level with the
@@ -265,9 +265,9 @@ control: standard dropout of the same strength as the switches' noise.
   driver-top3 and only an inconsistent gain on driver-dnf.
 
 ![Figure 2](figures/fig2_switches.png)
-*Figure 2. Every switch over one training run on driver-top3. The grey lines are the
-test-time cut-offs; a switch below the chosen cut-off is closed. The switches stay in a
-narrow band, so small differences decide what gets pruned.*
+*Figure 2. Every switch over one training run on driver-top3 (released settings, seed 0).
+The switches of the three tables a top-3 finish depends on rise; all others fall. Once they
+separate, after about 15 epochs, a cut-off such as 0.86 keeps only those three tables.*
 
 ## 5. The test setup is the main assumption
 

@@ -22,7 +22,7 @@ statistics, the switch temperature schedule and the bottleneck's noise start (bl
 | `sweeps/final_{base,channel,column}_study-outcome` | rel-trial, 2 layers, 50 epochs, paper's penalties, bottleneck off, seed 0: baseline / full, per-channel / full, per-column | 65.87 / 66.65 / 63.27 | 68.29 / 68.15 / 65.85 |
 | `sweeps/allfix_{base,vib0,vib1e-4}_study-outcome` | rel-trial, 1 layer, 10 epochs: baseline / full, bottleneck off / full, bottleneck 1e-4 | 61.47 / 62.21 / 58.99 | 61.88 / 63.33 / 60.51 |
 | `sweeps/fixcheck_{A,B,C,F}_study-outcome` | rel-trial, 10 epochs, after the first two fixes: + bottleneck / + switches / + added edges / full | 58.38 / 61.28 / 58.91 / 57.66 | 56.67 / 59.55 / 61.93 / 59.75 |
-| `switch_history` | every switch's value per epoch, one tuned run (blog Figure 3) | – | – |
+| `switch_history` | every switch's value per epoch, the full model of `gpu_driver-top3` (released settings, seed 0, CPU), blog Figure 2 | – | – |
 | `authors_weights` | the authors' released models, scored on RelBench's test labels | – | driver-top3 90.33, driver-dnf 80.41 |
 
 Released models for comparison: driver-top3 90.33, driver-dnf 80.41, rel-stack user-engagement 90.48. Paper: driver-top3
