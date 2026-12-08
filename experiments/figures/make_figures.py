@@ -199,7 +199,7 @@ def figure_test_setups():
     axes[1].set_xlim(start, datetime(2013, 6, 1))
     handles = [
         plt.Rectangle((0, 0), 1, 1, color=BLUE, alpha=0.85,
-                      label='rows the model may read'),
+                      label='rows the model may read (back to 1950)'),
         plt.Rectangle((0, 0), 1, 1, color=ORANGE,
                       label='the 30 days being predicted'),
         plt.Line2D([], [], color=ORANGE, marker='|', ls='', ms=8, mew=1.5,

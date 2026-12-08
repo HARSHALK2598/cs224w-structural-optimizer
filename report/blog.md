@@ -269,26 +269,20 @@ control: standard dropout of the same strength as the switches' noise.
 The switches of the three tables a top-3 finish depends on rise; all others fall. Once they
 separate, after about 15 epochs, a cut-off such as 0.86 keeps only those three tables.*
 
-## 5. The test setup is the main assumption
+## 5. The test setup
 
-All our numbers use the authors' test setup, the full-history test. RelBench's standard
-cutoff test differs:
-
-- Test predictions are monthly, from 2010-03 to 2013-03, the same 42 drivers about 17
-  times each. Under the full-history test, a 2012 prediction sees every race before 2012;
-  under the RelBench cutoff test, only rows before 2010 (Figure 3).
-- No prediction sees its own answer: we checked that no sampled row and no added edge comes
-  from after a prediction's own date.
-- Later predictions do see earlier test periods' results, and recent form is exactly the
-  signal that matters. The two setups answer different questions: the full-history test
-  asks how well a model does when it is kept up to date with all past data, the RelBench
-  cutoff test how well it does when frozen at one date. Scores from one are not comparable
-  with the other: the released driver-top3 model scores 90.33 on the full-history test and
-  83.98 under the cutoff.
+Following the paper's code, every test prediction may read all rows from before its own
+date. RelBench's standard test instead freezes the database at the start of the test
+period (1 January 2010 for rel-f1), so later predictions read an ever older snapshot
+(Figure 3). No prediction sees its own answer in either setup; we checked that no sampled
+row and no added edge comes from after a prediction's date. But later predictions do see
+earlier test months, which makes the full-history test easier: the released driver-top3
+model scores 90.33 on it and 83.98 on RelBench's test. Our numbers are therefore
+comparable with the released models, not with RelBench leaderboards.
 
 ![Figure 3](figures/fig3_test_setups.png)
-*Figure 3. Three of one driver's 30 monthly test predictions, and the rows each may read
-under the two test setups.*
+*Figure 3. Three of one driver's test predictions, and the rows each may read under the
+two setups.*
 
 ## 6. Takeaways
 
