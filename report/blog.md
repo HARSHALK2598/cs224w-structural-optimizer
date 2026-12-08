@@ -22,8 +22,8 @@ connects to its race and constructor. Each prediction has a time: to predict a d
 next month, the model samples a subgraph around that driver using only rows from before
 the prediction date, then runs message passing on it.
 
-This graph comes from the schema, not from the task. The paper (Cheng & Luo, ICML 2026)
-names two problems with it:
+This graph is fixed by how the database was designed, and it is the same whatever we want
+to predict. The paper (Cheng & Luo, ICML 2026) names two problems with that:
 
 - **Information overload.** Many tables and columns are irrelevant to a given prediction,
   yet message passing averages them in.

@@ -25,8 +25,8 @@ driver connects to their race results, standings and qualifying rows, and each r
 connects to its race and constructor. Each prediction has a time: to predict a driver's
 next month, the model samples a subgraph around that driver using only rows from before
 the prediction date, then runs message passing on it.</p>
-<p>This graph comes from the schema, not from the task. The paper (Cheng &amp; Luo, ICML 2026)
-names two problems with it:</p>
+<p>This graph is fixed by how the database was designed, and it is the same whatever we want
+to predict. The paper (Cheng &amp; Luo, ICML 2026) names two problems with that:</p>
 <ul>
 <li><strong>Information overload.</strong> Many tables and columns are irrelevant to a given prediction,
   yet message passing averages them in.</li>
